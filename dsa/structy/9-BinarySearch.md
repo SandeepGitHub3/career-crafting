@@ -244,5 +244,58 @@ public static int findInRotatedSortedArray(List<Integer> nums, int target) {
     return lo;
   }
 ```
-  
 
+### 9. search sorted grid
+- the first element of each row is greater than the last element of the previous row
+- should have a time complexity of O(log(m*n)), where m is the number of rows and n is the number of columns in the grid.
+
+```
+List<List<Integer>> grid = List.of(
+  List.of(2,3,4,5),
+  List.of(11,12,12,15),
+  List.of(17,20,23,25),
+  List.of(30,31,32,50)
+);
+searchSortedGrid(grid, 12); // -> true
+```
+
+<img width="511" height="339" alt="image" src="https://github.com/user-attachments/assets/4dc13be3-b965-4995-aad0-6b376d64d8ba" />. 
+<img width="494" height="339" alt="image" src="https://github.com/user-attachments/assets/e7c8f1b9-49db-4e4e-a776-7b68c7c6cc9d" />. 
+<img width="640" height="379" alt="image" src="https://github.com/user-attachments/assets/4c4b7b50-742a-4c74-9964-25cbae05323a" />. 
+
+```
+  public static boolean searchSortedGrid(List<List<Integer>> grid, int target) {
+    int row = findRow(grid,target);
+    if(row == -1) return false;
+    return serchRow(grid.get(row),target);
+  }
+
+  private static int findRow(List<List<Integer>> grid, int target){
+    int start =0;
+    int end =grid.size()-1;
+
+    while(start<=end){
+      int mid = start + (end-start)/2;
+      if(target>=grid.get(mid).get(0) && target <= grid.get(mid).get(grid.get(mid).size()-1))
+        return mid;
+      else if(target>=grid.get(mid).get(0))
+         start = mid+1;
+      else
+         end = mid -1;
+    }
+    return -1;
+  }
+
+  private static boolean serchRow(List<Integer> grid, int target){
+    int start =0;
+    int end =grid.size()-1;
+
+    while(start<=end){
+      int mid = start + (end-start)/2;
+      if(grid.get(mid) == target) return true;
+      if(grid.get(mid) > target) end = mid-1;
+      if(grid.get(mid) < target) start = mid+1;
+    }
+    return false;
+  }
+```
