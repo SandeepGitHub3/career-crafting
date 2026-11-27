@@ -40,11 +40,24 @@ Based on [Farah Sharghi's video: Ex-Google Recruiter Explains Why "Lying" Gets Y
 
 ### 9. Do you have any questions for us?
 Have at least two ready:
-- Why is this position open?
-- What would success look like in the first 90 days?
-- What is the most immediate challenge for this role?
+- What would make someone exceed expectations in this role within the first six months?
+- What measurable outcomes define success here?
+- Why is this position open, and what is the most immediate challenge?
 - Which teams would I work with most closely?
-- Your questions signal how you think and whether you're picturing yourself in the role. Avoid ending with "No questions"; save early discussions about vacation or remote-work flexibility for the appropriate stage.
+- Your questions should uncover what the team values and help you assess the role. Avoid generic questions that invite canned answers; save early discussions about vacation or remote-work flexibility for the appropriate stage.
+
+## Eight rules for interview execution
+
+From [Farah Sharghi's video: The Interview Secret to Getting Hired](https://www.youtube.com/watch?v=JY4rnwYv51A).
+
+1. **Study the business problem** — Don't spend your preparation memorising company trivia. Understand why the role exists, what business problem it addresses, and how your experience could help. Review company priorities and, where useful, earnings reports.
+2. **Talk about outcomes, not activity** — Use the Google XYZ structure: "Accomplished **X**, measured by **Y**, by doing **Z**." Quantify impact where possible; use concrete evidence when an outcome isn't easily measurable.
+3. **Structure every answer** — Use STAR, CAR or HERO. Rambling makes it harder to evaluate your thinking and impact; make your logic easy to follow.
+4. **Look intentional, not pretentious** — Dress appropriately and prepare your interview setup: tidy background, good lighting, clear audio, reliable headphones and camera at eye level.
+5. **Be early** — Arrive about 10 minutes early in person; join virtual interviews about 5 minutes early. Check your camera, microphone and connection beforehand.
+6. **Ask about performance expectations** — Ask: "What would make someone exceed expectations in this role within the first six months?" or "What measurable outcomes define success here?" This reveals what the hiring manager actually values.
+7. **Manage energy, not ego** — Confidence is knowing your value, not acting as though you don't need the job. Communicate results calmly; aim for composure and poise, not bravado.
+8. **End like a consultant** — Reflect the team's problem and suggest where you'd focus first: "It sounds like [problem] and [goal] are top priorities. If I were starting next week, I'd focus on [priority]. Does that align with what you're envisioning?" This demonstrates that you're already thinking about the work.
 
 ## Five principles
 
