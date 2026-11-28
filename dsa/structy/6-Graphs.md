@@ -17,7 +17,11 @@
 9. [Best Bridge (Multi-source BFS)](#9-best-bridge-multi-source-bfs)
 10. [Cycle Detection (Directed Graph)](#10-cycle-detection-directed-graph)
 11. [Prereqs Possible](#11-prereqs-possible)
-12. [Topological Order](#12-topological-order)
+12. [Knight Attack](#13-knight-attack)
+13. [Can Color — Bipartite Graph](#14-can-color-bipartate-graphs)
+14. [Tolerant Teams — Bipartite](#15-tolerant-teams-bipartite)
+15. [Rare Routing](#16-rare-routing)
+16. [Topological Order](#17-topological-order)
 
 ---
 
@@ -625,58 +629,6 @@ private static Map<Integer, List<Integer>> buildGraph(int numCourses, List<List<
 
 ---
 
-### 12. Topological Order
-
-- Given a directed acyclic graph (DAG), return a sequence where parent nodes appear before their children.
-- **Approach:** Kahn's algorithm — calculate each node's in-degree (`num_parents`), enqueue nodes with in-degree `0`, then process them and decrement the in-degree of each neighbour. Add a neighbour to the queue when its in-degree reaches `0`.
-
-**Walkthrough:**
-
-<img width="880" alt="Initial in-degrees and ready queue" src="./images/topological-order-1.svg" />
-
-<img width="838" alt="After processing e: b and c become ready" src="./images/topological-order-2.svg" />
-
-- `e` = number of edges
-- `n` = number of nodes
-- **Time:** `O(e + n)`
-- **Space:** `O(n)`
-
-```java
-public static List<String> topologicalOrder(Map<String, List<String>> graph) {
-    Map<String, Integer> degreeMap = getDegreeMap(graph);
-    List<String> tpOrder = new ArrayList<>();
-    Queue<String> ready = new ArrayDeque<>();
-
-    for (String node : degreeMap.keySet()) {
-      if (degreeMap.get(node) == 0) ready.add(node);
-    }
-
-    while (!ready.isEmpty()) {
-      String node = ready.remove();
-      tpOrder.add(node);
-      for (String neighbour : graph.get(node)) {
-        int degree = degreeMap.get(neighbour) - 1;
-        if (degree == 0) ready.add(neighbour);
-        degreeMap.put(neighbour, degree);
-      }
-    }
-    return tpOrder;
-}
-
-private static Map<String, Integer> getDegreeMap(Map<String, List<String>> graph) {
-    Map<String, Integer> degreeMap = new HashMap<>();
-    for (String node : graph.keySet()) {
-      degreeMap.put(node, 0);
-    }
-    for (String node : graph.keySet()) {
-      for (String neighbour : graph.get(node)) {
-        degreeMap.put(neighbour, degreeMap.get(neighbour) + 1);
-      }
-    }
-    return degreeMap;
-}
-```
-
 ### 13. knight attack
 
 Source.knightAttack(8, 1, 1, 2, 2); // -> 2
@@ -841,14 +793,56 @@ public static boolean rareRouting(int n, List<List<Integer>> roads) {
   }
 ```
 
+---
 
+### 17. Topological Order
 
+- Given a directed acyclic graph (DAG), return a sequence where parent nodes appear before their children.
+- **Approach:** Kahn's algorithm — calculate each node's in-degree (`num_parents`), enqueue nodes with in-degree `0`, then process them and decrement the in-degree of each neighbour. Add a neighbour to the queue when its in-degree reaches `0`.
 
+**Walkthrough:**
 
+<img width="880" alt="Initial in-degrees and ready queue" src="./images/topological-order-1.svg" />
 
+<img width="838" alt="After processing e: b and c become ready" src="./images/topological-order-2.svg" />
 
+- `e` = number of edges
+- `n` = number of nodes
+- **Time:** `O(e + n)`
+- **Space:** `O(n)`
 
+```java
+public static List<String> topologicalOrder(Map<String, List<String>> graph) {
+    Map<String, Integer> degreeMap = getDegreeMap(graph);
+    List<String> tpOrder = new ArrayList<>();
+    Queue<String> ready = new ArrayDeque<>();
 
+    for (String node : degreeMap.keySet()) {
+      if (degreeMap.get(node) == 0) ready.add(node);
+    }
 
+    while (!ready.isEmpty()) {
+      String node = ready.remove();
+      tpOrder.add(node);
+      for (String neighbour : graph.get(node)) {
+        int degree = degreeMap.get(neighbour) - 1;
+        if (degree == 0) ready.add(neighbour);
+        degreeMap.put(neighbour, degree);
+      }
+    }
+    return tpOrder;
+}
 
-
+private static Map<String, Integer> getDegreeMap(Map<String, List<String>> graph) {
+    Map<String, Integer> degreeMap = new HashMap<>();
+    for (String node : graph.keySet()) {
+      degreeMap.put(node, 0);
+    }
+    for (String node : graph.keySet()) {
+      for (String neighbour : graph.get(node)) {
+        degreeMap.put(neighbour, degreeMap.get(neighbour) + 1);
+      }
+    }
+    return degreeMap;
+}
+```
