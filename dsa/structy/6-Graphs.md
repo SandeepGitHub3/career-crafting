@@ -17,6 +17,7 @@
 9. [Best Bridge (Multi-source BFS)](#9-best-bridge-multi-source-bfs)
 10. [Cycle Detection (Directed Graph)](#10-cycle-detection-directed-graph)
 11. [Prereqs Possible](#11-prereqs-possible)
+12. [Topological Order](#12-topological-order)
 
 ---
 
@@ -622,7 +623,61 @@ private static Map<Integer, List<Integer>> buildGraph(int numCourses, List<List<
 }
 ```
 
-### 12. knight attack
+---
+
+### 12. Topological Order
+
+- Given a directed acyclic graph (DAG), return a sequence where parent nodes appear before their children.
+- **Approach:** Kahn's algorithm — calculate each node's in-degree (`num_parents`), enqueue nodes with in-degree `0`, then process them and decrement the in-degree of each neighbour. Add a neighbour to the queue when its in-degree reaches `0`.
+
+**Walkthrough:**
+
+<img width="880" alt="Initial in-degrees and ready queue" src="./images/topological-order-1.svg" />
+
+<img width="838" alt="After processing e: b and c become ready" src="./images/topological-order-2.svg" />
+
+- `e` = number of edges
+- `n` = number of nodes
+- **Time:** `O(e + n)`
+- **Space:** `O(n)`
+
+```java
+public static List<String> topologicalOrder(Map<String, List<String>> graph) {
+    Map<String, Integer> degreeMap = getDegreeMap(graph);
+    List<String> tpOrder = new ArrayList<>();
+    Queue<String> ready = new ArrayDeque<>();
+
+    for (String node : degreeMap.keySet()) {
+      if (degreeMap.get(node) == 0) ready.add(node);
+    }
+
+    while (!ready.isEmpty()) {
+      String node = ready.remove();
+      tpOrder.add(node);
+      for (String neighbour : graph.get(node)) {
+        int degree = degreeMap.get(neighbour) - 1;
+        if (degree == 0) ready.add(neighbour);
+        degreeMap.put(neighbour, degree);
+      }
+    }
+    return tpOrder;
+}
+
+private static Map<String, Integer> getDegreeMap(Map<String, List<String>> graph) {
+    Map<String, Integer> degreeMap = new HashMap<>();
+    for (String node : graph.keySet()) {
+      degreeMap.put(node, 0);
+    }
+    for (String node : graph.keySet()) {
+      for (String neighbour : graph.get(node)) {
+        degreeMap.put(neighbour, degreeMap.get(neighbour) + 1);
+      }
+    }
+    return degreeMap;
+}
+```
+
+### 13. knight attack
 
 Source.knightAttack(8, 1, 1, 2, 2); // -> 2
 
@@ -678,7 +733,7 @@ public static int knightAttack(int n, int kr, int kc, int pr, int pc) {
   }
 ```
 
-### 13 can color - Bipartate Graphs
+### 14 can color - Bipartate Graphs
 
 - Use Classic DFS
 
@@ -715,7 +770,7 @@ public static int knightAttack(int n, int kr, int kc, int pr, int pc) {
 // Space: O(n)
 ```
 
-### 14 - tolerant teams - Bipartite
+### 15 - tolerant teams - Bipartite
 
 <img width="409" height="231" alt="image" src="https://github.com/user-attachments/assets/f72fb730-3bf1-40f0-acd2-fc3fa8b37326" />
 
@@ -730,7 +785,7 @@ Source.tolerantTeams(List.of(
 ```
 - Same code as previous problem, just additonal step of converting the list of rivalries into Adjacency list.
 
-### 15 - rare routing
+### 16 - rare routing
 #### Pattern - Cycle Detection in Undirected Graph + Connectivity Check
 Write a method, rareRouting, that takes in a number of cities (n) and a two dimensional List where each sublist represents a direct road that connects a pair of cities. The method should return a boolean indicating whether or not there exists a unique route for every pair of cities. A route is a sequence of roads that does not visit a city more than once.
 

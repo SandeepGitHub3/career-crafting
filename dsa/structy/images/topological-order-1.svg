@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="552" viewBox="0 0 880 552">
+<rect width="880" height="552" fill="#fffaf2"/>
+<g font-family="monospace" font-weight="bold" font-size="28" fill="#f4b968"><text x="42" y="65">num_parents</text><text x="62" y="111">a:2</text><text x="62" y="157">b:1</text><text x="62" y="203">c:1</text><text x="62" y="249">d:2</text><text x="62" y="295">e:0</text><text x="62" y="341">f:1</text></g>
+<g stroke="#44443f" stroke-width="4" fill="none" stroke-linecap="round"><path d="M408 202 L548 140 M408 202 L548 282 M548 140 L687 282 M548 282 L687 282 M687 282 L687 140 M687 282 L792 202 M687 140 L792 202"/></g>
+<g fill="#44443f"><path d="M541 132 l15 2 -8 13z M541 273 l15 3 -9 12z M676 271 l14 8 -14 7z M680 150 l7 -14 7 14z M781 193 l16 8 -15 7z"/></g>
+<g fill="#fff" stroke="#44443f" stroke-width="5"><circle cx="408" cy="202" r="26"/><circle cx="548" cy="140" r="26"/><circle cx="548" cy="282" r="26"/><circle cx="687" cy="282" r="26"/><circle cx="687" cy="140" r="26"/><circle cx="792" cy="202" r="26"/></g>
+<g fill="#65b7e9" font-family="Arial" font-size="22" font-weight="bold" text-anchor="middle"><text x="408" y="210">e</text><text x="548" y="148">c</text><text x="548" y="290">b</text><text x="687" y="290">a</text><text x="687" y="148">f</text><text x="792" y="210">d</text></g>
+<text x="430" y="432" fill="#0dbd9a" font-family="monospace" font-size="28" font-weight="bold">order:</text><text x="84" y="504" fill="#e96ab5" font-family="monospace" font-size="28" font-weight="bold">ready: e</text></svg>
