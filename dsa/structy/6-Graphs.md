@@ -17,11 +17,11 @@
 9. [Best Bridge (Multi-source BFS)](#9-best-bridge-multi-source-bfs)
 10. [Cycle Detection (Directed Graph)](#10-cycle-detection-directed-graph)
 11. [Prereqs Possible](#11-prereqs-possible)
-12. [Knight Attack](#13-knight-attack)
-13. [Can Color — Bipartite Graph](#14-can-color-bipartate-graphs)
-14. [Tolerant Teams — Bipartite](#15-tolerant-teams-bipartite)
-15. [Rare Routing](#16-rare-routing)
-16. [Topological Order](#17-topological-order)
+12. [Knight Attack](#12-knight-attack)
+13. [Can Color — Bipartite Graph](#13-can-color-bipartate-graphs)
+14. [Tolerant Teams — Bipartite](#14-tolerant-teams-bipartite)
+15. [Rare Routing](#15-rare-routing)
+16. [Topological Order](#16-topological-order)
 
 ---
 
@@ -629,7 +629,7 @@ private static Map<Integer, List<Integer>> buildGraph(int numCourses, List<List<
 
 ---
 
-### 13. knight attack
+### 12. knight attack
 
 Source.knightAttack(8, 1, 1, 2, 2); // -> 2
 
@@ -685,7 +685,7 @@ public static int knightAttack(int n, int kr, int kc, int pr, int pc) {
   }
 ```
 
-### 14 can color - Bipartate Graphs
+### 13 can color - Bipartate Graphs
 
 - Use Classic DFS
 
@@ -722,7 +722,7 @@ public static int knightAttack(int n, int kr, int kc, int pr, int pc) {
 // Space: O(n)
 ```
 
-### 15 - tolerant teams - Bipartite
+### 14 - tolerant teams - Bipartite
 
 <img width="409" height="231" alt="image" src="https://github.com/user-attachments/assets/f72fb730-3bf1-40f0-acd2-fc3fa8b37326" />
 
@@ -737,7 +737,7 @@ Source.tolerantTeams(List.of(
 ```
 - Same code as previous problem, just additonal step of converting the list of rivalries into Adjacency list.
 
-### 16 - rare routing
+### 15 - rare routing
 #### Pattern - Cycle Detection in Undirected Graph + Connectivity Check
 Write a method, rareRouting, that takes in a number of cities (n) and a two dimensional List where each sublist represents a direct road that connects a pair of cities. The method should return a boolean indicating whether or not there exists a unique route for every pair of cities. A route is a sequence of roads that does not visit a city more than once.
 
@@ -795,7 +795,7 @@ public static boolean rareRouting(int n, List<List<Integer>> roads) {
 
 ---
 
-### 17. Topological Order
+### 16. Topological Order
 
 - Given a directed acyclic graph (DAG), return a sequence where parent nodes appear before their children.
 - **Approach:** Kahn's algorithm — calculate each node's in-degree (`num_parents`), enqueue nodes with in-degree `0`, then process them and decrement the in-degree of each neighbour. Add a neighbour to the queue when its in-degree reaches `0`.
