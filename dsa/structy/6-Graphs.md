@@ -22,6 +22,7 @@
 14. [Tolerant Teams — Bipartite](#14-tolerant-teams-bipartite)
 15. [Rare Routing](#15-rare-routing)
 16. [Topological Order](#16-topological-order)
+17. [String Search](#17-string-search)
 
 ---
 
@@ -846,3 +847,62 @@ private static Map<String, Integer> getDegreeMap(Map<String, List<String>> graph
     return degreeMap;
 }
 ```
+
+---
+
+### 17. String Search
+
+- Given a grid of characters and a string, determine whether the string can be formed by moving in four directions without reusing a cell.
+- **Pattern: DFS + Backtracking.**
+- Start DFS from every cell. Mark the current cell as visited using `*`, explore neighbours, then restore the original value.
+- Use `sIndex` to avoid creating substrings.
+
+**Sample:** `Source.stringSearch(grid, "hello"); // -> true`
+
+<img width="390" alt="Matching HELLO path" src="./images/string-search-1.svg" />
+
+<img width="390" alt="Track visited cells" src="./images/string-search-2.svg" />
+
+**Complexity:**
+- r = number of rows, c = number of columns, k = string length.
+- Time: `O(r * c * 3^min(k, r*c))`
+- Space: `O(min(k, r*c))`
+- Lesson's simplified worst-case notation: Time `O(3^(rc))`, Space `O(rc)`.
+
+<img width="390" alt="Complexity illustration" src="./images/string-search-3.svg" />
+
+**Worst case:** A grid filled with the same character and a search string ending in a different character forces exploration of many paths.
+
+<img width="390" alt="Worst-case grid" src="./images/string-search-4.svg" />
+
+```java
+public static boolean stringSearch(List<List<String>> grid, String s) {
+    for(int r = 0; r<grid.size(); r++){
+      for(int c = 0; c<grid.get(r).size(); c++){
+        if(dfs(grid,s,r,c,0)) return true;
+      }
+    }
+    return false;
+}
+
+private static boolean dfs(List<List<String>> grid, String s, int r, int c, int sIndex){
+    if(sIndex == s.length()) return true;
+
+    if(r<0 || c<0 || r>=grid.size() || c>=grid.get(r).size()) return false;
+    if(!grid.get(r).get(c).equals(String.valueOf(s.charAt(sIndex)))) return false;
+
+    String current = grid.get(r).get(c);
+    grid.get(r).set(c,"*");
+
+    boolean res =
+        dfs(grid,s,r-1,c,sIndex+1) ||
+        dfs(grid,s,r+1,c,sIndex+1) ||
+        dfs(grid,s,r,c-1,sIndex+1) ||
+        dfs(grid,s,r,c+1,sIndex+1);
+
+    grid.get(r).set(c,current);
+    return res;
+}
+```
+
+- Assumes mutable grid rows and that `*` is not an input character.
