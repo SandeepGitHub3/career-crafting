@@ -24,6 +24,7 @@
 16. [Topological Order](#16-topological-order)
 17. [String Search](#17-string-search)
 18. [Weighted Graph Min Path](#18-weighted-graph-min-path)
+19. [Lowest Toll](#19-lowest-toll)
 
 ---
 
@@ -983,3 +984,68 @@ private static double minPath(Map<String, Map<String, Integer>> graph,
 - In a fully connected graph, the paths visiting all nodes between fixed `src` and `dst` number `(n - 2)!`; considering different path lengths still gives factorial growth.
 
 > **Note:** This is an exhaustive-search learning solution. For nonnegative edge weights, **Dijkstra's algorithm** is a more efficient way to find the minimum-cost path. If no path exists, this implementation casts `Double.POSITIVE_INFINITY` to `int` (yielding `Integer.MAX_VALUE`); production code should handle the unreachable case explicitly.
+
+---
+
+### 19. Lowest Toll
+
+- Given highway connections with toll prices, find the minimum total toll between two cities.
+- Same DFS + backtracking approach as [Weighted Graph Min Path](#18-weighted-graph-min-path), but first build an undirected weighted adjacency map and use `Double` weights.
+
+```java
+List<List<Object>> highwayTolls = List.of(
+    List.of("Hampton", "Fairfax", 7.50),
+    List.of("Roanoake", "Alexandria", 4.20),
+    List.of("Alexandria", "Hampton", 14.50),
+    List.of("Hampton", "Roanoake", 8.90),
+    List.of("Alexandria", "Fairfax", 5.90),
+    List.of("Hampton", "Manassas", 3.50),
+    List.of("Fairfax", "Manassas", 2.20)
+);
+lowestToll(highwayTolls, "Alexandria", "Hampton"); // -> 11.60
+```
+
+```mermaid
+flowchart TD
+    A((Alexandria)) ---|4.20| R((Roanoake))
+    R ---|8.90| H((Hampton))
+    A ---|14.50| H
+    A ---|5.90| F((Fairfax))
+    F ---|7.50| H
+    F ---|2.20| M((Manassas))
+    M ---|3.50| H
+    linkStyle 3,5,6 stroke:#10a37f,stroke-width:4px
+```
+
+Minimum toll: Alexandria → Fairfax → Manassas → Hampton = 5.90 + 2.20 + 3.50 = **11.60**.
+
+**Additional logic: Build the graph**
+
+```java
+private static Map<String,Map<String,Double>> createCityMap(List<List<Object>> highwayTolls){
+    Map<String,Map<String,Double>> cityMap = new HashMap<>();
+
+    for(List<Object> highwayToll: highwayTolls){
+      String from = String.valueOf(highwayToll.get(0));
+      String to = String.valueOf(highwayToll.get(1));
+      Double price = (Double)highwayToll.get(2);
+
+      if(!cityMap.containsKey(from)) cityMap.put(from,new HashMap<>());
+      if(!cityMap.containsKey(to)) cityMap.put(to,new HashMap<>());
+
+      cityMap.get(from).put(to,price);
+      cityMap.get(to).put(from,price);
+    }
+
+    return cityMap;
+}
+```
+
+Reuse the previous problem's DFS logic with `Map<String, Map<String, Double>>`, a `double` edge cost, and a `double` return type for the public method (no integer cast).
+
+**Complexity:**
+- n = number of cities, e = number of highways.
+- Graph construction: O(e) time, O(n + e) space.
+- DFS: O(n!) worst-case time, O(n) auxiliary space.
+- **Total time:** O(n!) for a simple graph.
+- **Total space:** O(n + e), or O(n² + n) in the dense worst case, including the graph, visited set and recursion stack.
