@@ -4,7 +4,7 @@
 Find Max Value from Array.  
 Make sure to initialize the max variable to a min value
 
-![img.png](images/MaxValue.png)
+![img.png](https://raw.githubusercontent.com/SandeepGitHub3/ds-algo/master/notes/structy/images/MaxValue.png)
 
 ```
 public static double maxValue(double[] numbers) {
@@ -21,7 +21,7 @@ public static double maxValue(double[] numbers) {
 ## 2. Is Prime
 We can optimise this by just iterating till the sqrt of the number as the factors always come in pairs and they will repeat after the sqrt of the number. So till sqrt, we would have explored all possible factors of the number.
 
-![img.png](images/IsPrime.png)
+![img.png](https://raw.githubusercontent.com/SandeepGitHub3/ds-algo/master/notes/structy/images/IsPrime.png)
 
 ```
 public static boolean isPrime(int number) {
