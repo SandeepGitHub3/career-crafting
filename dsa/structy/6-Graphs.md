@@ -23,6 +23,7 @@
 15. [Rare Routing](#15-rare-routing)
 16. [Topological Order](#16-topological-order)
 17. [String Search](#17-string-search)
+18. [Weighted Graph Min Path](#18-weighted-graph-min-path)
 
 ---
 
@@ -906,3 +907,79 @@ private static boolean dfs(List<List<String>> grid, String s, int r, int c, int 
 ```
 
 - Assumes mutable grid rows and that `*` is not an input character.
+
+---
+
+### 18. Weighted Graph Min Path
+
+**Problem:** Given an undirected weighted graph and nodes `src` and `dst`, find the minimum total edge weight among paths connecting them. In this example, the minimum cost from `a` to `e` is **7**, via `a → b → d → e` (2 + 4 + 1).
+
+**Weighted graph (adjacency map):**
+
+```java
+Map<String, Map<String, Integer>> graph = Map.of(
+    "a", Map.of("b", 2, "d", 9, "c", 5),
+    "b", Map.of("a", 2, "d", 4, "e", 6),
+    "c", Map.of("a", 5, "e", 4),
+    "d", Map.of("a", 9, "b", 4, "e", 1),
+    "e", Map.of("b", 6, "c", 4, "d", 1)
+);
+
+weightedGraphMinPath(graph, "a", "e"); // -> 7
+```
+
+**Illustration of the weighted edges and minimum path:**
+
+```mermaid
+flowchart LR
+    A((a)) ---|2| B((b))
+    A ---|5| C((c))
+    A ---|9| D((d))
+    B ---|4| D
+    B ---|6| E((e))
+    C ---|4| E
+    D ---|1| E
+    linkStyle 0,3,6 stroke:#10a37f,stroke-width:4px
+```
+
+**Approach: Recursive DFS + Backtracking**
+
+- Explore **all simple paths** from `src` to `dst`, accumulating each edge's weight; take the minimum.
+- **Base case:** When `src.equals(dst)`, return `0`.
+- If the current node already belongs to the **current path**, return positive infinity to prevent a cycle.
+- Before exploring neighbours, add `src` to `visited`; **remove it on return** so a different path can reuse the node.
+- BFS does **not** guarantee minimum total weight in a weighted graph. The shortest number of edges need not be the cheapest path.
+
+```java
+public static int weightedGraphMinPath(Map<String, Map<String, Integer>> graph,
+                                       String src, String dst) {
+    return (int) minPath(graph, src, dst, new HashSet<>());
+}
+
+private static double minPath(Map<String, Map<String, Integer>> graph,
+                              String src, String dst, Set<String> visited) {
+    if (src.equals(dst)) return 0;
+
+    if (visited.contains(src)) return Double.POSITIVE_INFINITY;
+    visited.add(src);
+
+    double minCost = Double.POSITIVE_INFINITY;
+    for (String neighbor : graph.get(src).keySet()) {
+        int cost = graph.get(src).get(neighbor);
+        double totalCost = cost + minPath(graph, neighbor, dst, visited);
+        minCost = Math.min(minCost, totalCost);
+    }
+
+    visited.remove(src); // backtrack: allow reuse in other paths
+    return minCost;
+}
+```
+
+**Complexity:**
+
+- `n` = number of nodes. DFS explores all possible simple paths, not just each node once.
+- **Time:** `O(n!)` worst case for a dense graph (rough upper bound; factorial number of simple paths).
+- **Space:** `O(n)` for the recursive call stack and current-path `visited` set.
+- In a fully connected graph, the paths visiting all nodes between fixed `src` and `dst` number `(n - 2)!`; considering different path lengths still gives factorial growth.
+
+> **Note:** This is an exhaustive-search learning solution. For nonnegative edge weights, **Dijkstra's algorithm** is a more efficient way to find the minimum-cost path. If no path exists, this implementation casts `Double.POSITIVE_INFINITY` to `int` (yielding `Integer.MAX_VALUE`); production code should handle the unreachable case explicitly.
