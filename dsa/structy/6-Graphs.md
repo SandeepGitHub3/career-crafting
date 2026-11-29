@@ -803,9 +803,9 @@ public static boolean rareRouting(int n, List<List<Integer>> roads) {
 
 **Walkthrough:**
 
-<img width="880" alt="Initial in-degrees and ready queue" src="./images/topological-order-1.svg" />
+<img width="880" alt="Initial in-degrees and ready queue" src="https://raw.githubusercontent.com/SandeepGitHub3/career-crafting/1a7a13a8c839b5d80edcf80fa18d492e3d6fee71/dsa/structy/images/topological-order-1.svg" />
 
-<img width="838" alt="After processing e: b and c become ready" src="./images/topological-order-2.svg" />
+<img width="838" alt="After processing e: b and c become ready" src="https://raw.githubusercontent.com/SandeepGitHub3/career-crafting/1a7a13a8c839b5d80edcf80fa18d492e3d6fee71/dsa/structy/images/topological-order-2.svg" />
 
 - `e` = number of edges
 - `n` = number of nodes
@@ -859,9 +859,9 @@ private static Map<String, Integer> getDegreeMap(Map<String, List<String>> graph
 
 **Sample:** `Source.stringSearch(grid, "hello"); // -> true`
 
-<img width="390" alt="Matching HELLO path" src="./images/string-search-1.svg" />
+<img width="390" alt="Matching HELLO path" src="https://raw.githubusercontent.com/SandeepGitHub3/career-crafting/1a7a13a8c839b5d80edcf80fa18d492e3d6fee71/dsa/structy/images/string-search-1.svg" />
 
-<img width="390" alt="Track visited cells" src="./images/string-search-2.svg" />
+<img width="390" alt="Track visited cells" src="https://raw.githubusercontent.com/SandeepGitHub3/career-crafting/1a7a13a8c839b5d80edcf80fa18d492e3d6fee71/dsa/structy/images/string-search-2.svg" />
 
 **Complexity:**
 - r = number of rows, c = number of columns, k = string length.
@@ -869,11 +869,11 @@ private static Map<String, Integer> getDegreeMap(Map<String, List<String>> graph
 - Space: `O(min(k, r*c))`
 - Lesson's simplified worst-case notation: Time `O(3^(rc))`, Space `O(rc)`.
 
-<img width="390" alt="Complexity illustration" src="./images/string-search-3.svg" />
+<img width="390" alt="Complexity illustration" src="https://raw.githubusercontent.com/SandeepGitHub3/career-crafting/1a7a13a8c839b5d80edcf80fa18d492e3d6fee71/dsa/structy/images/string-search-3.svg" />
 
 **Worst case:** A grid filled with the same character and a search string ending in a different character forces exploration of many paths.
 
-<img width="390" alt="Worst-case grid" src="./images/string-search-4.svg" />
+<img width="390" alt="Worst-case grid" src="https://raw.githubusercontent.com/SandeepGitHub3/career-crafting/1a7a13a8c839b5d80edcf80fa18d492e3d6fee71/dsa/structy/images/string-search-4.svg" />
 
 ```java
 public static boolean stringSearch(List<List<String>> grid, String s) {
