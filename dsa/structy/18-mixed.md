@@ -92,15 +92,15 @@ Longest subsequence: `[4, 10, 12, 15, 19]`.
 - At each index, skip the current element or include it if it is greater than the previously selected element.
 - Return the maximum of both choices.
 - Track the previous selected index; `-1` means no selection yet.
+<img width="809" height="505" alt="image" src="https://github.com/user-attachments/assets/dcd38a72-3106-494b-94ec-b12da33691a2" />
 
-<!-- Insert original screenshot 1: recursive decision tree for [6, 9, 7, 8] -->
 
 ### Overlapping subproblems
 
 - Memoize using the current index and previous selected index.
 - Different decision paths can reach the same state.
 
-<!-- Insert original screenshot 2: overlapping subproblems and memoized complexity -->
+<img width="660" height="555" alt="image" src="https://github.com/user-attachments/assets/812b05a6-8960-4b28-9285-2efb35f82f9a" />
 
 ### Java solution
 
