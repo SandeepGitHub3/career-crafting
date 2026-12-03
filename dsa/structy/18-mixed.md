@@ -76,6 +76,65 @@ private static <T> int getHeight(Node<T> root, List<List<T>> layers) {
 
 
   
+## 2. Max Increasing Subsequence
+
+**Problem:** Return the length of the longest strictly increasing subsequence. Elements need not be contiguous.
+
+```java
+List<Integer> numbers = List.of(4, 18, 20, 10, 12, 15, 19);
+Source.maxIncreasingSubseq(numbers); // -> 5
+```
+
+Longest subsequence: `[4, 10, 12, 15, 19]`.
+
+### Approach — Recursive decision tree
+
+- At each index, skip the current element or include it if it is greater than the previously selected element.
+- Return the maximum of both choices.
+- Track the previous selected index; `-1` means no selection yet.
+
+<!-- Insert original screenshot 1: recursive decision tree for [6, 9, 7, 8] -->
+
+### Overlapping subproblems
+
+- Memoize using the current index and previous selected index.
+- Different decision paths can reach the same state.
+
+<!-- Insert original screenshot 2: overlapping subproblems and memoized complexity -->
+
+### Java solution
+
+```java
+public static int maxIncreasingSubseq(List<Integer> numbers) {
+    return dfs(numbers, 0, -1, new HashMap<>());
+}
+
+private static int dfs(List<Integer> numbers, int index, int prev,
+                       Map<String, Integer> memo) {
+    if (index == numbers.size()) return 0;
+
+    String key = index + "--" + prev;
+    if (memo.containsKey(key)) return memo.get(key);
+
+    int skip = dfs(numbers, index + 1, prev, memo);
+
+    int include = 0;
+    if (prev == -1 || numbers.get(index) > numbers.get(prev)) {
+        include = 1 + dfs(numbers, index + 1, index, memo);
+    }
+
+    int result = Math.max(skip, include);
+    memo.put(key, result);
+    return result;
+}
+```
+
+**Complexity** (n = array length):
+- Brute force: O(2^n) time, O(n) stack space.
+- Memoized: O(n²) states, O(n²) time and space under constant-time key operations and random-access list assumptions. String key construction/hashing adds up to O(log n) character work per state in a digit-length analysis.
+
+---
+
 <h3>1. knapsack</h3>
 
 - Problem Statement 
