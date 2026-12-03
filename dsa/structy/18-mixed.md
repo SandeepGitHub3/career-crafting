@@ -15,6 +15,9 @@
 
 Output: [[D, G, F], [E, C], [B], [A]]
 ```
+<img width="539" height="307" alt="image" src="https://github.com/user-attachments/assets/178ebfc5-5462-454f-80f8-4bf59848d643" />. 
+<img width="539" height="379" alt="image" src="https://github.com/user-attachments/assets/f670bf90-01b9-4e65-937f-8f52c0cb6311" />. 
+<img width="539" height="379" alt="image" src="https://github.com/user-attachments/assets/d8ecb236-b47b-4cb3-bf9b-eeb0f3346e3d" />. 
 
 **Key idea:** Group nodes by **height**, not depth.
 
@@ -22,6 +25,7 @@ Output: [[D, G, F], [E, C], [B], [A]]
 - **Height:** distance from the farthest leaf below the node (bottom-up).
 - Each leaf has height 0. Its parent gets `1 + max(leftHeight, rightHeight)`.
 - Use **post-order DFS**, so children are processed before parents.
+
 
 ```mermaid
 flowchart TD
