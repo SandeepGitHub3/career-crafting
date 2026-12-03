@@ -1,4 +1,76 @@
 <h1>Problems</h1>
+
+## 1. Leaf Layers
+
+**Problem:** Return the leaf nodes of a binary tree in successive layers, conceptually removing each layer before finding the next.
+
+```text
+        A
+       / \
+      B   C
+     / \   \
+    D   E   F
+       /
+      G
+
+Output: [[D, G, F], [E, C], [B], [A]]
+```
+
+**Key idea:** Group nodes by **height**, not depth.
+
+- **Depth:** distance from the root (top-down).
+- **Height:** distance from the farthest leaf below the node (bottom-up).
+- Each leaf has height 0. Its parent gets `1 + max(leftHeight, rightHeight)`.
+- Use **post-order DFS**, so children are processed before parents.
+
+```mermaid
+flowchart TD
+    A["A · height 3"] --> B["B · height 2"]
+    A --> C["C · height 1"]
+    B --> D["D · height 0"]
+    B --> E["E · height 1"]
+    E --> G["G · height 0"]
+    C --> F["F · height 0"]
+    classDef layer0 fill:#b9f3df,color:#064e3b,stroke:#10b981
+    classDef layer1 fill:#cde4ff,color:#1e3a8a,stroke:#3b82f6
+    classDef layer2 fill:#e9d5ff,color:#581c87,stroke:#a855f7
+    classDef layer3 fill:#fde68a,color:#713f12,stroke:#f59e0b
+    class D,G,F layer0
+    class E,C layer1
+    class B layer2
+    class A layer3
+```
+
+### Java solution
+
+```java
+public static <T> List<List<T>> leafLayers(Node<T> root) {
+    List<List<T>> layers = new ArrayList<>();
+    getHeight(root, layers);
+    return layers;
+}
+
+private static <T> int getHeight(Node<T> root, List<List<T>> layers) {
+    if (root == null) return -1;
+
+    int leftHeight = getHeight(root.left, layers);
+    int rightHeight = getHeight(root.right, layers);
+    int height = 1 + Math.max(leftHeight, rightHeight);
+
+    if (layers.size() == height) {
+        layers.add(new ArrayList<>());
+    }
+
+    layers.get(height).add(root.val);
+    return height;
+}
+```
+
+**Complexity:** Time `O(n)`; auxiliary space `O(h)` for DFS, total space `O(n)` including output.
+
+---
+
+
   
 <h3>1. knapsack</h3>
 
