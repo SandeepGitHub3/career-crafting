@@ -301,6 +301,18 @@ class Source {
 
 A DAG can have exponentially many paths (O(2ⁿ)), and copying each path takes up to O(n) time.
 
+### Why there are exponentially many paths
+
+```mermaid
+flowchart LR
+    A --> B & C & D & E
+    B --> C & D & E
+    C --> D & E
+    D --> E
+```
+
+Each intermediate station (B, C, D) can be included or excluded in a trip from A to E. This gives 2³ = 8 possible trips. In general, a complete DAG with n stations has 2ⁿ⁻² paths between its first and last stations.
+
 ---
 
 <h3>1. knapsack</h3>
