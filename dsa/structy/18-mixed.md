@@ -351,7 +351,7 @@ hasPathSum(a, 8); // -> true
 - Return true if either subtree contains a valid path.
 - Do not stop when the remaining target becomes negative, as node values can be negative.
 
-<img width="718" height="341" alt="image" src="https://github.com/user-attachments/assets/9725aa4f-c020-4757-8800-1931b2e6e682" />. 
+<img width="704" height="336" alt="image" src="https://github.com/user-attachments/assets/c62bad7c-d74a-4815-aa42-cb806ad88fe7" />. 
 
 ### Java solution
 
