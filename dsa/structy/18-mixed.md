@@ -221,6 +221,85 @@ public static int knightlyNumber(int n, int m, int kr, int kc, int pr, int pc, H
 
 ---
 
+## 5. All Trips
+
+**Problem:** Given directed bus routes, return all possible trips from a starting station to an ending station. The graph is acyclic (DAG).
+
+### Approach — DFS + Backtracking
+
+- Build a directed adjacency list.
+- Maintain a single mutable current path.
+- On reaching the destination, copy the current path into the result and return.
+- For each neighbour, add it to the path, recurse, and remove the last element (backtrack).
+- No visited set is needed because the graph is acyclic.
+
+### Java solution
+
+```java
+import java.util.*;
+
+class Source {
+    public static List<List<String>> allTrips(List<List<String>> routes,
+                                             String startStation, String endStation) {
+        Map<String, List<String>> graph = prepareGraph(routes);
+        List<List<String>> allTrips = new ArrayList<>();
+        List<String> currentTrip = new ArrayList<>();
+        currentTrip.add(startStation);
+
+        dfs(graph, startStation, endStation, allTrips, currentTrip);
+        return allTrips;
+    }
+
+    private static void dfs(Map<String, List<String>> graph,
+                            String src, String dst,
+                            List<List<String>> allTrips,
+                            List<String> currentTrip) {
+        if (src.equals(dst)) {
+            allTrips.add(new ArrayList<>(currentTrip));
+            return;
+        }
+
+        for (String neighbour : graph.getOrDefault(src, List.of())) {
+            currentTrip.add(neighbour);
+            dfs(graph, neighbour, dst, allTrips, currentTrip);
+            currentTrip.remove(currentTrip.size() - 1);
+        }
+    }
+
+    private static Map<String, List<String>> prepareGraph(List<List<String>> routes) {
+        Map<String, List<String>> graph = new HashMap<>();
+
+        for (List<String> route : routes) {
+            String start = route.get(0);
+            String dest = route.get(1);
+            graph.computeIfAbsent(start, k -> new ArrayList<>()).add(dest);
+        }
+
+        return graph;
+    }
+}
+```
+
+### Alternative approach — Bottom-up path construction
+
+- Recursively obtain all paths from each neighbour to the destination.
+- Append the current station to each returned path.
+- Reverse each completed path at the end.
+- Backtracking is preferable: avoids intermediate result lists and final path reversal.
+- Use `equals()` for string comparison, and `getOrDefault()` for missing adjacency lists.
+- Removing the last element by index is O(1) for an ArrayList, unlike `remove(Object)`.
+
+**Complexity:**
+- n = number of stations, e = number of routes
+- q = number of recursive calls (including unsuccessful path prefixes)
+- p = number of successful trips
+- Time: O(n + e + q + p × n), upper bound including path copying.
+- Auxiliary space: O(n + e), including graph, recursion stack and current path.
+- Output space: O(p × n) upper bound.
+- Worst-case time is exponential because a DAG can have exponentially many paths.
+
+---
+
 <h3>1. knapsack</h3>
 
 - Problem Statement 
