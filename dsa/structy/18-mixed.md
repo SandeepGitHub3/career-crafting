@@ -234,9 +234,6 @@ public static int knightlyNumber(int n, int m, int kr, int kc, int pr, int pc, H
 - No visited set is needed because the graph is acyclic.
 
 <img width="603" height="367" alt="image" src="https://github.com/user-attachments/assets/b5a7fe1a-3601-4ca9-aae3-d1df00c6f480" />.
-This is a another approach. The solution below does not use this approach as such.
-<img width="512" height="359" alt="image" src="https://github.com/user-attachments/assets/9fb71b7c-2a69-4176-8e4b-e67e98b61eda" />
-
 
 ### Java solution
 
@@ -284,6 +281,8 @@ class Source {
     }
 }
 ```
+
+<img width="512" height="359" alt="image" src="https://github.com/user-attachments/assets/9fb71b7c-2a69-4176-8e4b-e67e98b61eda" />. 
 
 ### Alternative approach — Bottom-up path construction
 
