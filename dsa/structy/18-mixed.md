@@ -315,6 +315,66 @@ Each intermediate station (B, C, D) can be included or excluded in a trip from A
 
 ---
 
+## 6. Has Path Sum
+
+**Problem:** Determine whether a binary tree has a root-to-leaf path whose node values sum to the target.
+
+### Example
+
+```java
+Node<Integer> a = new Node<>(3);
+Node<Integer> b = new Node<>(11);
+Node<Integer> c = new Node<>(4);
+Node<Integer> d = new Node<>(4);
+Node<Integer> e = new Node<>(-2);
+Node<Integer> f = new Node<>(1);
+
+a.left = b;
+a.right = c;
+b.left = d;
+b.right = e;
+c.right = f;
+
+//       3
+//    /    \
+//   11     4
+//  / \      \
+// 4   -2     1
+
+hasPathSum(a, 8); // -> true
+```
+
+### Approach — DFS
+
+- Subtract the current node's value from the target before recursing.
+- At a leaf node, return true if its value equals the remaining target.
+- Return true if either subtree contains a valid path.
+- Do not stop when the remaining target becomes negative, as node values can be negative.
+
+### Java solution
+
+```java
+public static boolean hasPathSum(Node<Integer> root, int target) {
+    if (root == null) {
+      return false;
+    }
+
+    if (root.left == null && root.right == null && root.val == target) {
+      return true;
+    }
+
+    return hasPathSum(root.left,target-root.val) || hasPathSum(root.right,target-root.val);
+}
+```
+
+**Complexity:**
+- n = number of nodes
+- h = height of the tree
+- Time: O(n) — each node is visited at most once.
+- Space: O(h) — recursive call stack; O(n) in the worst case.
+
+---
+
 <h3>1. knapsack</h3>
 
 - Problem Statement 
