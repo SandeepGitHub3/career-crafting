@@ -294,13 +294,12 @@ class Source {
 - Removing the last element by index is O(1) for an ArrayList, unlike `remove(Object)`.
 
 **Complexity:**
-- n = number of stations, e = number of routes
-- q = number of recursive calls (including unsuccessful path prefixes)
-- p = number of successful trips
-- Time: O(n + e + q + p × n), upper bound including path copying.
-- Auxiliary space: O(n + e), including graph, recursion stack and current path.
-- Output space: O(p × n) upper bound.
-- Worst-case time is exponential because a DAG can have exponentially many paths.
+- n = number of stations
+- e = number of routes
+- Time: O(n × 2ⁿ)
+- Output space: O(n × 2ⁿ)
+
+A DAG can have exponentially many paths (O(2ⁿ)), and copying each path takes up to O(n) time.
 
 ---
 
