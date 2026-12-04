@@ -137,69 +137,83 @@ private static int dfs(List<Integer> numbers, int index, int prev,
 
 ## 4. Knightly Number
 
-**Problem:** On an `n x n` chessboard, count the unique sequences of positions that take a knight from `(kr, kc)` to `(pr, pc)` in **exactly `m` moves**. The knight may revisit squares but cannot leave the board. Coordinates are 0-indexed.
+**Problem:** Count the unique ways a knight can reach a target square on an `n × n` chessboard in exactly `m` moves. Revisiting squares is allowed, but moving out of bounds is not.
 
-- `n`: board size
-- `m`: required number of moves
-- `kr, kc`: starting row and column
-- `pr, pc`: target row and column
-
-[Knight's eight possible moves](https://structy-static.s3.amazonaws.com/knight-movement.png)
-
-### Approach — DFS + Memoization
-
-- From each square, try all **8 L-shaped moves**.
-- Invalid (out-of-bounds) positions contribute `0` ways.
-- When `m == 0`, contribute `1` only if the current square is the target; otherwise `0`.
-- Memoize by **(row, column, moves remaining)**, since different paths can reach the same subproblem.
-- Sum the ways from all eight moves. Revisiting a square is allowed.
-
-### Java Solution
+- n = board size
+- m = number of moves
+- kr, kc = starting row and column
+- pr, pc = target row and column
 
 ```java
-import java.util.*;
+Source.knightlyNumber(8, 2, 4, 4, 5, 5); // -> 2
+```
 
-class Source {
-    private static final int[][] MOVES = {
-        {-2, -1}, {-2, 1},
-        {-1, -2}, {-1, 2},
-        {1, -2},  {1, 2},
-        {2, -1},  {2, 1}
-    };
+The two paths are via (3, 6) and (6, 3).
 
-    public static int knightlyNumber(int n, int m, int kr, int kc,
-                                    int pr, int pc) {
-        return dfs(n, m, kr, kc, pr, pc, new HashMap<>());
+### Approach — Recursive decision tree
+
+- Each state is represented by (m, kr, kc).
+- Explore all eight possible knight moves and sum their results.
+- Out of bounds: return 0.
+- No moves remaining: return 1 if at the target, otherwise 0.
+
+### Overlapping subproblems
+
+- Different paths can reach the same position with the same number of moves remaining.
+- Memoize using `List.of(m, kr, kc)`.
+- Do not use a visited set: revisiting positions is allowed.
+
+### Java solution
+
+```java
+public static int knightlyNumber(int n, int m, int kr, int kc, int pr, int pc) {
+    return knightlyNumber(n, m, kr, kc, pr, pc, new HashMap<>());
+}
+
+public static int knightlyNumber(int n, int m, int kr, int kc, int pr, int pc, HashMap<List<Integer>, Integer> memo) {
+    if (kr < 0 || kr >= n || kc < 0 || kc >= n) {
+        return 0;
     }
 
-    private static int dfs(int n, int m, int r, int c,
-                           int pr, int pc, Map<String, Integer> memo) {
-        if (r < 0 || r >= n || c < 0 || c >= n) return 0;
-
-        if (m == 0) {
-            return (r == pr && c == pc) ? 1 : 0;
+    if (m == 0) {
+        if (kr == pr && kc == pc) {
+            return 1;
+        } else {
+            return 0;
         }
-
-        String key = r + "--" + c + "--" + m;
-        if (memo.containsKey(key)) return memo.get(key);
-
-        int ways = 0;
-        for (int[] move : MOVES) {
-            ways += dfs(n, m - 1, r + move[0], c + move[1],
-                        pr, pc, memo);
-        }
-
-        memo.put(key, ways);
-        return ways;
     }
+
+    List<Integer> key = List.of(m, kr, kc);
+    if (memo.containsKey(key)) {
+        return memo.get(key);
+    }
+
+    List<List<Integer>> deltas = List.of(
+        List.of(1, 2),
+        List.of(1, -2),
+        List.of(-1, 2),
+        List.of(-1, -2),
+        List.of(2, 1),
+        List.of(2, -1),
+        List.of(-2, 1),
+        List.of(-2, -1)
+    );
+
+    int total = 0;
+    for (List<Integer> delta : deltas) {
+        int newRow = kr + delta.get(0);
+        int newCol = kc + delta.get(1);
+        total += knightlyNumber(n, m - 1, newRow, newCol, pr, pc, memo);
+    }
+
+    memo.put(key, total);
+    return total;
 }
 ```
 
 **Complexity:**
-- **Time:** `O(n² × m)` — up to `n² × m` states, each exploring 8 moves.
-- **Space:** `O(n² × m)` memoization + `O(m)` recursion stack.
-
-**Note:** The number of valid paths can exceed `int` range for large inputs; use `long` or `BigInteger` if necessary.
+- Brute force: O(8^m) time, O(m) stack space.
+- Memoized: O(m × n²) time and space, with eight moves per state.
 
 ---
 
