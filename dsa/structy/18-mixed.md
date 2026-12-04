@@ -135,6 +135,74 @@ private static int dfs(List<Integer> numbers, int index, int prev,
 
 ---
 
+## 4. Knightly Number
+
+**Problem:** On an `n x n` chessboard, count the unique sequences of positions that take a knight from `(kr, kc)` to `(pr, pc)` in **exactly `m` moves**. The knight may revisit squares but cannot leave the board. Coordinates are 0-indexed.
+
+- `n`: board size
+- `m`: required number of moves
+- `kr, kc`: starting row and column
+- `pr, pc`: target row and column
+
+[Knight's eight possible moves](https://structy-static.s3.amazonaws.com/knight-movement.png)
+
+### Approach — DFS + Memoization
+
+- From each square, try all **8 L-shaped moves**.
+- Invalid (out-of-bounds) positions contribute `0` ways.
+- When `m == 0`, contribute `1` only if the current square is the target; otherwise `0`.
+- Memoize by **(row, column, moves remaining)**, since different paths can reach the same subproblem.
+- Sum the ways from all eight moves. Revisiting a square is allowed.
+
+### Java Solution
+
+```java
+import java.util.*;
+
+class Source {
+    private static final int[][] MOVES = {
+        {-2, -1}, {-2, 1},
+        {-1, -2}, {-1, 2},
+        {1, -2},  {1, 2},
+        {2, -1},  {2, 1}
+    };
+
+    public static int knightlyNumber(int n, int m, int kr, int kc,
+                                    int pr, int pc) {
+        return dfs(n, m, kr, kc, pr, pc, new HashMap<>());
+    }
+
+    private static int dfs(int n, int m, int r, int c,
+                           int pr, int pc, Map<String, Integer> memo) {
+        if (r < 0 || r >= n || c < 0 || c >= n) return 0;
+
+        if (m == 0) {
+            return (r == pr && c == pc) ? 1 : 0;
+        }
+
+        String key = r + "--" + c + "--" + m;
+        if (memo.containsKey(key)) return memo.get(key);
+
+        int ways = 0;
+        for (int[] move : MOVES) {
+            ways += dfs(n, m - 1, r + move[0], c + move[1],
+                        pr, pc, memo);
+        }
+
+        memo.put(key, ways);
+        return ways;
+    }
+}
+```
+
+**Complexity:**
+- **Time:** `O(n² × m)` — up to `n² × m` states, each exploring 8 moves.
+- **Space:** `O(n² × m)` memoization + `O(m)` recursion stack.
+
+**Note:** The number of valid paths can exceed `int` range for large inputs; use `long` or `BigInteger` if necessary.
+
+---
+
 <h3>1. knapsack</h3>
 
 - Problem Statement 
