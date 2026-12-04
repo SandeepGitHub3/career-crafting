@@ -157,12 +157,16 @@ The two paths are via (3, 6) and (6, 3).
 - Out of bounds: return 0.
 - No moves remaining: return 1 if at the target, otherwise 0.
 
+<img width="362" height="350" alt="image" src="https://github.com/user-attachments/assets/c47039ce-c0b1-4024-981d-e4c6ecd26a9c" />. 
+<img width="575" height="224" alt="image" src="https://github.com/user-attachments/assets/07c64974-7a06-4843-9bf8-13b516e68012" />. 
+
 ### Overlapping subproblems
 
 - Different paths can reach the same position with the same number of moves remaining.
 - Memoize using `List.of(m, kr, kc)`.
 - Do not use a visited set: revisiting positions is allowed.
 
+<img width="569" height="383" alt="image" src="https://github.com/user-attachments/assets/bf89363a-b959-4c36-ab0a-510d56485a99" />. 
 ### Java solution
 
 ```java
