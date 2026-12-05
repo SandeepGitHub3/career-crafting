@@ -8,6 +8,7 @@
 - [5. All Trips](#5-all-trips)
 - [6. Has Path Sum](#6-has-path-sum)
 - [7. Knapsack](#7-knapsack)
+- [8. Virus Spread](#8-virus-spread)
 - [9. Positioning Plants](#9-positioning-plants)
 - [13. breaking boundaries](#13-breaking-boundaries)
 
@@ -464,6 +465,91 @@ private static int knapsack(List<Integer> values, List<Integer> weights,
 - w = weight limit
 - Time: O(nw)
 - Space: O(nw)
+
+---
+
+## 8. Virus Spread
+
+**Problem:** Given a grid where 0 represents empty space, 1 represents a clean computer, and 2 represents an infected computer, determine the number of hours required to infect all computers. Every hour, infected computers spread the virus to adjacent clean computers (up, down, left, right). Return -1 if any computer cannot be infected.
+
+### Example
+
+```java
+List<List<Integer>> grid = List.of(
+    List.of(1,1,1),
+    List.of(0,1,0),
+    List.of(0,1,2)
+);
+virusSpread(grid); // -> 4
+```
+
+### Approach — Multi-source BFS
+
+- Add all initially infected computers to the queue with hour 0.
+- Count the clean computers.
+- Store row, column and elapsed hours together in each queue entry.
+- For each adjacent clean, unvisited computer, mark it visited, enqueue it with hours + 1, and decrement the clean count.
+- If any clean computers remain, return -1; otherwise return the last elapsed hour.
+- Use a visited set instead of modifying the input grid.
+
+**Key pattern:** Store elapsed time alongside each node in the queue to avoid explicit level-wise BFS traversal.
+
+### Java solution
+
+```java
+public static int virusSpread(List<List<Integer>> grid) {
+    Queue<List<Integer>> queue = new ArrayDeque<>();
+    Set<List<Integer>> visited = new HashSet<>();
+    int cleanCount = 0;
+
+    for (int r = 0; r < grid.size(); r++) {
+        for (int c = 0; c < grid.get(r).size(); c++) {
+            if (grid.get(r).get(c) == 2) {
+                queue.add(List.of(r, c, 0));
+                visited.add(List.of(r, c));
+            } else if (grid.get(r).get(c) == 1) {
+                cleanCount++;
+            }
+        }
+    }
+
+    int hours = 0;
+    int[][] directions = {{-1,0}, {1,0}, {0,-1}, {0,1}};
+
+    while (!queue.isEmpty()) {
+        List<Integer> curr = queue.poll();
+
+        int row = curr.get(0);
+        int col = curr.get(1);
+        hours = curr.get(2);
+
+        for (int[] dir : directions) {
+            int r = row + dir[0];
+            int c = col + dir[1];
+
+            if (r < 0 || r >= grid.size() ||
+                c < 0 || c >= grid.get(r).size()) continue;
+
+            if (grid.get(r).get(c) != 1) continue;
+            if (visited.contains(List.of(r,c))) continue;
+
+            visited.add(List.of(r,c));
+            queue.add(List.of(r,c,hours+1));
+            cleanCount--;
+        }
+    }
+
+    return cleanCount == 0 ? hours : -1;
+}
+```
+
+**Complexity:**
+- r = number of rows
+- c = number of columns
+- Time: O(r × c)
+- Space: O(r × c)
+
+Each computer is enqueued at most once.
 
 ---
 
