@@ -1,5 +1,16 @@
 <h1>Problems</h1>
 
+## Index
+
+- [1. Leaf Layers](#1-leaf-layers)
+- [2. Max Increasing Subsequence](#2-max-increasing-subsequence)
+- [4. Knightly Number](#4-knightly-number)
+- [5. All Trips](#5-all-trips)
+- [6. Has Path Sum](#6-has-path-sum)
+- [7. Knapsack](#7-knapsack)
+- [9. Positioning Plants](#9-positioning-plants)
+- [13. breaking boundaries](#13-breaking-boundaries)
+
 ## 1. Leaf Layers
 
 **Problem:** Return the leaf nodes of a binary tree in successive layers, conceptually removing each layer before finding the next.
