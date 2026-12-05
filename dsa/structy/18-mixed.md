@@ -377,7 +377,7 @@ public static boolean hasPathSum(Node<Integer> root, int target) {
 
 ---
 
-<h3>1. knapsack</h3>
+## 7. Knapsack
 
 - Problem Statement 
 <img width="734" height="268" alt="image" src="https://github.com/user-attachments/assets/f22487dd-aa0b-47fb-8a28-608e56c14b0d" />
@@ -389,42 +389,73 @@ public static boolean hasPathSum(Node<Integer> root, int target) {
 - Time and Space Complexity
 <img width="674" height="390" alt="image" src="https://github.com/user-attachments/assets/fb59603c-211a-4c06-a671-976d6351bf59" />
 
-- Solution
-```
-class Source {
-  public static double knapsack(List<Integer> values, List<Integer> weights, int weightLimit, int i, HashMap<List<Integer>, Double> memo) {
-    if (weightLimit < 0) {
-      return Double.NEGATIVE_INFINITY;
-    }
+### Solution 1 — Handle invalid states (my approach)
 
-    if (i == values.size()) {
-      return 0;
-    }
-
-    List<Integer> key = List.of(weightLimit, i);
-    if (memo.containsKey(key)) {
-      return memo.get(key);
-    }
-    
-    Double result = Math.max(
-      values.get(i) + knapsack(values, weights, weightLimit - weights.get(i), i + 1, memo),
-      knapsack(values, weights, weightLimit, i + 1, memo)
-    );
-    memo.put(key, result);
-    return result;
-  }
-  
-  public static int knapsack(List<Integer> values, List<Integer> weights, int weightLimit) {
-    return (int) knapsack(values, weights, weightLimit, 0, new HashMap<>());
-  }
+```java
+public static int knapsack(List<Integer> values, List<Integer> weights, int weightLimit) {
+    return knapsack(values,weights,weightLimit,0,new HashMap<>());
 }
 
+private static int knapsack(List<Integer> values, List<Integer> weights, int weightLimit,int index,Map<String,Integer> memo){
+    if(weightLimit < 0) return -1;
+    if(index == values.size()) return 0;
 
-- n = number of items 
+    String key = weightLimit+ "--" + index;
+    if(memo.containsKey(key)) return memo.get(key);
+
+    int valueWithoutItem = knapsack(values,weights,weightLimit,index+1,memo);
+    int valueWithItem = knapsack(values,weights,weightLimit-weights.get(index),index+1,memo);
+
+    if(valueWithItem >= 0){
+        valueWithItem = valueWithItem + values.get(index);
+    }else
+        valueWithItem = -1;
+
+    int max = Math.max(valueWithoutItem,valueWithItem);
+    memo.put(key,max);
+    return max;
+}
+```
+
+### Solution 2 — Avoid invalid states
+
+```java
+public static int knapsack(List<Integer> values, List<Integer> weights, int weightLimit) {
+    return knapsack(values, weights, weightLimit, 0, new HashMap<>());
+}
+
+private static int knapsack(List<Integer> values, List<Integer> weights,
+                            int weightLimit, int index, Map<String, Integer> memo) {
+    if (index == values.size()) return 0;
+
+    String key = weightLimit + "--" + index;
+    if (memo.containsKey(key)) return memo.get(key);
+
+    int without = knapsack(values, weights, weightLimit, index+1, memo);
+
+    int with = 0;
+    if (weightLimit >= weights.get(index)) {
+        with = values.get(index) +
+               knapsack(values, weights, weightLimit-weights.get(index), index+1, memo);
+    }
+
+    int max = Math.max(with, without);
+    memo.put(key, max);
+    return max;
+}
+```
+
+- Solution 1 checks for invalid capacity after making the recursive call.
+- Solution 2 checks whether the item fits before making the recursive call.
+
+**Complexity (both solutions):**
+- n = number of items
 - w = weight limit
 - Time: O(nw)
 - Space: O(nw)
-```
+
+---
+
 ## 9. Positioning Plants
 
 <img width="738" height="696" alt="Positioning Plants Problem" src="https://github.com/user-attachments/assets/d0404940-bb59-4bd8-b036-3ae595209596" />
