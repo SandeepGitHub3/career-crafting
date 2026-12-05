@@ -78,8 +78,8 @@ jobs:
           for md in sorted(src.glob(only)):
               out = dest / dest_name(md.name)
               print(f"\n{md.name} -> {out}")
-              if out.exists() and not overwrite:
-                  print("   SKIP: already exists (enable 'overwrite' to replace)")
+              if out.exists() and out.read_text(encoding="utf-8").strip() and not overwrite:
+                  print("   SKIP: already exists with content (enable 'overwrite' to replace)")
                   continue
               s = slug(md.name)
 
