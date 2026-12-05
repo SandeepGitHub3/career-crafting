@@ -1,18 +1,21 @@
-name: Migrate Structy notes from ds-algo
+name: Structy migration v3 (run this one)
 
 # Runs on GitHub's servers. Trigger it from the Actions tab -> "Run workflow". Nothing runs on your laptop.
 on:
   workflow_dispatch:
     inputs:
       files:
-        description: "Which source notes (glob). Try 1-Hashing.md first, then *.md for everything"
-        default: "1-Hashing.md"
+        description: "SOURCE note name(s) in ds-algo, e.g. 2-Recursion.md (or *.md for all)"
+        default: "2-Recursion.md"
+      dest_file:
+        description: "Optional: exact destination filename in dsa/structy (single note only). Blank = auto-match existing file by name"
+        default: ""
       dry_run:
-        description: "Dry run (print only, no upload/commit)"
+        description: "Dry run (print only, no upload/commit) - leave UNTICKED for a real run"
         type: boolean
-        default: true
+        default: false
       overwrite:
-        description: "Overwrite notes that already exist in dsa/structy"
+        description: "Overwrite notes that already exist with content in dsa/structy"
         type: boolean
         default: false
 
@@ -40,12 +43,19 @@ jobs:
           DEST: dsa/structy
           TAG: dsa-images
           ONLY: ${{ inputs.files }}
+          DEST_FILE: ${{ inputs.dest_file }}
           DRY: ${{ inputs.dry_run }}
           OVERWRITE: ${{ inputs.overwrite }}
         run: |
           python3 - <<'PY'
           import os, re, shutil, subprocess, tempfile
           from pathlib import Path
+
+          import sys
+          def _hook(t, v, tb):
+              print("::error title=Migration failed::" + f"{t.__name__}: {v}".replace("\n", " | "))
+              sys.__excepthook__(t, v, tb)
+          sys.excepthook = _hook
 
           src, dest = Path(os.environ["SRC"]), Path(os.environ["DEST"])
           repo, tag, only = os.environ["REPO"], os.environ["TAG"], os.environ["ONLY"]
@@ -57,15 +67,29 @@ jobs:
           HTML_IMG = re.compile(r'(<img\b[^>]*?\bsrc=")([^"]+)(")', re.I)
           EXT = {'.png', '.jpg', '.jpeg', '.gif', '.svg', '.webp'}
 
-          def dest_name(n):  # 1-Hashing.md -> 02-Hashing.md
-              m = re.match(r'^(\d+)-(.+)$', n)
-              return f"{int(m.group(1)) + 1:02d}-{m.group(2)}" if m else n
+          def stem_key(n):  # '3.Recursion.md' / '2-Recursion.md' / '02-Hashing.md' -> 'recursion' / 'hashing'
+              return re.sub(r'[^a-z0-9]', '', re.sub(r'^\d+(\.\d+)?[-.]', '', Path(n).stem).lower())
+
+          existing = {}
+          if dest.exists():
+              for q in dest.glob("*.md"):
+                  existing.setdefault(stem_key(q.name), q.name)
+
+          def dest_name(n):
+              m = existing.get(stem_key(n))
+              if m:
+                  print(f"   auto-matched existing target file: {m}")
+                  return m
+              print("   no matching file in dsa/structy, using the source filename")
+              return n
 
           def slug(n):
               return re.sub(r'[^a-z0-9]+', '-', re.sub(r'^\d+-', '', Path(n).stem).lower()).strip('-')
 
           def gh(*a):
-              subprocess.run(["gh", *a], check=True)
+              r = subprocess.run(["gh", *a], capture_output=True, text=True)
+              if r.returncode:
+                  raise RuntimeError(f"gh {' '.join(a[:2])} failed: {(r.stderr or r.stdout).strip()}")
 
           dest.mkdir(parents=True, exist_ok=True)
           if not dry:
@@ -75,11 +99,25 @@ jobs:
 
           tmp = Path(tempfile.mkdtemp())
           missing = []
-          for md in sorted(src.glob(only)):
-              out = dest / dest_name(md.name)
+          wrote, skipped = 0, 0
+          files = sorted(src.glob(only))
+          print(f"MODE: {'DRY RUN (nothing will be uploaded or committed)' if dry else 'REAL RUN'} | files='{only}' | overwrite={overwrite}")
+          if not files:
+              print(f"::error title=No notes matched::pattern '{only}' matched nothing in {src}")
+              raise SystemExit(1)
+          dest_file = os.environ.get("DEST_FILE", "").strip()
+          if dest_file and len(files) != 1:
+              print("::error title=dest_file needs exactly one note::leave dest_file blank when migrating several notes")
+              raise SystemExit(1)
+          if dry:
+              print("::warning title=DRY RUN::nothing will be uploaded or committed - untick dry_run for a real run")
+          for md in files:
+              out = dest / (dest_file or dest_name(md.name))
+              print(f"::notice title=Plan::{md.name} -> {out.name} ({'DRY RUN' if dry else 'REAL RUN'})")
               print(f"\n{md.name} -> {out}")
               if out.exists() and out.read_text(encoding="utf-8").strip() and not overwrite:
                   print("   SKIP: already exists with content (enable 'overwrite' to replace)")
+                  skipped += 1
                   continue
               s = slug(md.name)
 
@@ -88,7 +126,7 @@ jobs:
                   if re.match(r'^(https?:)?//', target) or target.startswith('data:') or Path(target).suffix.lower() not in EXT:
                       return m.group(0)
                   img = (md.parent / target).resolve()
-                  asset = f"{s}-{img.name}"
+                  asset = re.sub(r"[^A-Za-z0-9._-]", "-", f"{s}-{img.name}")
                   if not img.exists():
                       missing.append(f"{md.name}: {target}")
                       return m.group(0)
@@ -101,11 +139,14 @@ jobs:
 
               text = HTML_IMG.sub(fix, MD_IMG.sub(fix, md.read_text(encoding="utf-8")))
               out.write_text(text, encoding="utf-8")
+              wrote += 1
 
           stray = [p for p in dest.rglob("*") if p.suffix.lower() in EXT]
           assert not stray, f"image files found in dest: {stray}"
           if missing:
               print("\nMissing image files (refs left unchanged):", *missing, sep="\n  ")
+          print(f"\nSUMMARY: wrote {wrote}, skipped {skipped}, dry_run={dry}")
+          print(f"::notice title=Migration summary::wrote {wrote}, skipped {skipped}, dry_run={dry}")
           PY
 
       - name: Commit notes (markdown only, no images)
