@@ -494,6 +494,10 @@ virusSpread(grid); // -> 4
 
 **Key pattern:** Store elapsed time alongside each node in the queue to avoid explicit level-wise BFS traversal.
 
+<img width="713" height="335" alt="image" src="https://github.com/user-attachments/assets/b85698cd-b785-4a25-9d95-a6b04e30acff" />. 
+<img width="734" height="333" alt="image" src="https://github.com/user-attachments/assets/c2a2e6f9-8dfb-4b11-8829-88ebd4aa33e8" />. 
+<img width="196" height="194" alt="image" src="https://github.com/user-attachments/assets/fa92a02b-a571-4cfd-a314-197a9dbdd6b7" />
+
 ### Java solution
 
 ```java
