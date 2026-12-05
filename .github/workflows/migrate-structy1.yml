@@ -75,11 +75,17 @@ jobs:
 
           tmp = Path(tempfile.mkdtemp())
           missing = []
-          for md in sorted(src.glob(only)):
+          wrote, skipped = 0, 0
+          files = sorted(src.glob(only))
+          print(f"MODE: {'DRY RUN (nothing will be uploaded or committed)' if dry else 'REAL RUN'} | files='{only}' | overwrite={overwrite}")
+          if not files:
+              raise SystemExit(f"ERROR: no source notes matched '{only}' in {src}")
+          for md in files:
               out = dest / dest_name(md.name)
               print(f"\n{md.name} -> {out}")
               if out.exists() and out.read_text(encoding="utf-8").strip() and not overwrite:
                   print("   SKIP: already exists with content (enable 'overwrite' to replace)")
+                  skipped += 1
                   continue
               s = slug(md.name)
 
@@ -101,11 +107,13 @@ jobs:
 
               text = HTML_IMG.sub(fix, MD_IMG.sub(fix, md.read_text(encoding="utf-8")))
               out.write_text(text, encoding="utf-8")
+              wrote += 1
 
           stray = [p for p in dest.rglob("*") if p.suffix.lower() in EXT]
           assert not stray, f"image files found in dest: {stray}"
           if missing:
               print("\nMissing image files (refs left unchanged):", *missing, sep="\n  ")
+          print(f"\nSUMMARY: wrote {wrote}, skipped {skipped}, dry_run={dry}")
           PY
 
       - name: Commit notes (markdown only, no images)
