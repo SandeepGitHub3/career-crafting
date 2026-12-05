@@ -1,0 +1,120 @@
+name: Migrate Structy notes from ds-algo
+
+# Runs on GitHub's servers. Trigger it from the Actions tab -> "Run workflow". Nothing runs on your laptop.
+on:
+  workflow_dispatch:
+    inputs:
+      files:
+        description: "Which source notes (glob). Try 1-Hashing.md first, then *.md for everything"
+        default: "1-Hashing.md"
+      dry_run:
+        description: "Dry run (print only, no upload/commit)"
+        type: boolean
+        default: true
+      overwrite:
+        description: "Overwrite notes that already exist in dsa/structy"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout career-crafting
+        uses: actions/checkout@v4
+
+      - name: Checkout ds-algo (source, read-only)
+        uses: actions/checkout@v4
+        with:
+          repository: SandeepGitHub3/ds-algo
+          path: _src
+
+      - name: Rewrite notes and upload images as release assets
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          SRC: _src/notes/structy
+          DEST: dsa/structy
+          TAG: dsa-images
+          ONLY: ${{ inputs.files }}
+          DRY: ${{ inputs.dry_run }}
+          OVERWRITE: ${{ inputs.overwrite }}
+        run: |
+          python3 - <<'PY'
+          import os, re, shutil, subprocess, tempfile
+          from pathlib import Path
+
+          src, dest = Path(os.environ["SRC"]), Path(os.environ["DEST"])
+          repo, tag, only = os.environ["REPO"], os.environ["TAG"], os.environ["ONLY"]
+          dry = os.environ["DRY"] == "true"
+          overwrite = os.environ["OVERWRITE"] == "true"
+          base_url = f"https://github.com/{repo}/releases/download/{tag}"
+
+          MD_IMG = re.compile(r'(!\[[^\]]*\]\()([^)\s]+)(\))')
+          HTML_IMG = re.compile(r'(<img\b[^>]*?\bsrc=")([^"]+)(")', re.I)
+          EXT = {'.png', '.jpg', '.jpeg', '.gif', '.svg', '.webp'}
+
+          def dest_name(n):  # 1-Hashing.md -> 02-Hashing.md
+              m = re.match(r'^(\d+)-(.+)$', n)
+              return f"{int(m.group(1)) + 1:02d}-{m.group(2)}" if m else n
+
+          def slug(n):
+              return re.sub(r'[^a-z0-9]+', '-', re.sub(r'^\d+-', '', Path(n).stem).lower()).strip('-')
+
+          def gh(*a):
+              subprocess.run(["gh", *a], check=True)
+
+          dest.mkdir(parents=True, exist_ok=True)
+          if not dry:
+              if subprocess.run(["gh", "release", "view", tag, "-R", repo], capture_output=True).returncode != 0:
+                  gh("release", "create", tag, "-R", repo, "--title", "DSA note images",
+                     "--notes", "Image assets referenced by notes under dsa/. Not part of the repo tree.")
+
+          tmp = Path(tempfile.mkdtemp())
+          missing = []
+          for md in sorted(src.glob(only)):
+              out = dest / dest_name(md.name)
+              print(f"\n{md.name} -> {out}")
+              if out.exists() and not overwrite:
+                  print("   SKIP: already exists (enable 'overwrite' to replace)")
+                  continue
+              s = slug(md.name)
+
+              def fix(m):
+                  pre, target, post = m.groups()
+                  if re.match(r'^(https?:)?//', target) or target.startswith('data:') or Path(target).suffix.lower() not in EXT:
+                      return m.group(0)
+                  img = (md.parent / target).resolve()
+                  asset = f"{s}-{img.name}"
+                  if not img.exists():
+                      missing.append(f"{md.name}: {target}")
+                      return m.group(0)
+                  if dry:
+                      print(f"   would upload {target} as {asset}")
+                  else:
+                      shutil.copy(img, tmp / asset)
+                      gh("release", "upload", tag, str(tmp / asset), "-R", repo, "--clobber")
+                  return f"{pre}{base_url}/{asset}{post}"
+
+              text = HTML_IMG.sub(fix, MD_IMG.sub(fix, md.read_text(encoding="utf-8")))
+              out.write_text(text, encoding="utf-8")
+
+          stray = [p for p in dest.rglob("*") if p.suffix.lower() in EXT]
+          assert not stray, f"image files found in dest: {stray}"
+          if missing:
+              print("\nMissing image files (refs left unchanged):", *missing, sep="\n  ")
+          PY
+
+      - name: Commit notes (markdown only, no images)
+        if: ${{ !inputs.dry_run }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add dsa/structy/*.md
+          if git diff --cached --quiet; then echo "Nothing to commit"; else
+            git commit -m "Add Structy notes migrated from ds-algo (images as release assets)"
+            git push
+          fi
