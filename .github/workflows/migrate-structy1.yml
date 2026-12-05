@@ -47,6 +47,12 @@ jobs:
           import os, re, shutil, subprocess, tempfile
           from pathlib import Path
 
+          import sys
+          def _hook(t, v, tb):
+              print("::error title=Migration failed::" + f"{t.__name__}: {v}".replace("\n", " | "))
+              sys.__excepthook__(t, v, tb)
+          sys.excepthook = _hook
+
           src, dest = Path(os.environ["SRC"]), Path(os.environ["DEST"])
           repo, tag, only = os.environ["REPO"], os.environ["TAG"], os.environ["ONLY"]
           dry = os.environ["DRY"] == "true"
@@ -65,7 +71,9 @@ jobs:
               return re.sub(r'[^a-z0-9]+', '-', re.sub(r'^\d+-', '', Path(n).stem).lower()).strip('-')
 
           def gh(*a):
-              subprocess.run(["gh", *a], check=True)
+              r = subprocess.run(["gh", *a], capture_output=True, text=True)
+              if r.returncode:
+                  raise RuntimeError(f"gh {' '.join(a[:2])} failed: {(r.stderr or r.stdout).strip()}")
 
           dest.mkdir(parents=True, exist_ok=True)
           if not dry:
@@ -79,7 +87,8 @@ jobs:
           files = sorted(src.glob(only))
           print(f"MODE: {'DRY RUN (nothing will be uploaded or committed)' if dry else 'REAL RUN'} | files='{only}' | overwrite={overwrite}")
           if not files:
-              raise SystemExit(f"ERROR: no source notes matched '{only}' in {src}")
+              print(f"::error title=No notes matched::pattern '{only}' matched nothing in {src}")
+              raise SystemExit(1)
           for md in files:
               out = dest / dest_name(md.name)
               print(f"\n{md.name} -> {out}")
@@ -114,6 +123,7 @@ jobs:
           if missing:
               print("\nMissing image files (refs left unchanged):", *missing, sep="\n  ")
           print(f"\nSUMMARY: wrote {wrote}, skipped {skipped}, dry_run={dry}")
+          print(f"::notice title=Migration summary::wrote {wrote}, skipped {skipped}, dry_run={dry}")
           PY
 
       - name: Commit notes (markdown only, no images)
