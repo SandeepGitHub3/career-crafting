@@ -612,16 +612,9 @@ Stack (top first)        Flattened list
 []                       A → B → C → D → E → F
 ```
 
-<img width="612" height="322" alt="image" src="https://github.com/user-attachments/assets/b83c2282-cf57-4a65-a285-c4dabe651b00" />. 
-<img width="612" height="375" alt="image" src="https://github.com/user-attachments/assets/20ce82eb-c486-4553-b1a5-def8d76058be" />. 
-<img width="598" height="354" alt="image" src="https://github.com/user-attachments/assets/47c807fe-2c46-43d4-9163-65f9c71f5703" />. 
 <img width="590" height="340" alt="image" src="https://github.com/user-attachments/assets/662981e7-b354-4869-bc9f-4ebde727e99c" />
 <img width="612" height="396" alt="image" src="https://github.com/user-attachments/assets/c818e8b0-bc9e-4397-8c34-44aef3eb0f75" />. 
-<img width="631" height="381" alt="image" src="https://github.com/user-attachments/assets/28493298-9f73-4c54-8da5-920124378f92" />. 
-<img width="629" height="379" alt="image" src="https://github.com/user-attachments/assets/1e57c76a-1d1a-4db4-9437-83b35e11ef40" />
-
-
-
+<img width="629" height="379" alt="image" src="https://github.com/user-attachments/assets/1e57c76a-1d1a-4db4-9437-83b35e11ef40" />. 
 
 ```java
 import java.util.ArrayDeque;
