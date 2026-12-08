@@ -10,6 +10,7 @@
 - [7. Knapsack](#7-knapsack)
 - [8. Virus Spread](#8-virus-spread)
 - [9. Positioning Plants](#9-positioning-plants)
+- [10. Flatten Tree](#10-flatten-tree)
 - [13. breaking boundaries](#13-breaking-boundaries)
 
 ## 1. Leaf Layers
@@ -578,6 +579,187 @@ Each computer is enqueued at most once.
 <img width="953" height="461" alt="Solution" src="https://github.com/user-attachments/assets/e63ac178-c1e1-4998-9e9f-b44c3b330886" />
 
 ---
+## 10. Flatten Tree
+
+**Problem:** Flatten a binary tree **in place** into a right-linked list in **pre-order (root → left → right)**. Use the existing nodes: every `left` pointer must be `null`, each `right` pointer points to the next node, and `flattenTree` must return the original root.
+
+### Example — Before and after
+
+```mermaid
+flowchart TB
+    subgraph Before["Before: binary tree"]
+        direction TB
+        A((A)) -->|left| B((B))
+        A -->|right| E((E))
+        B -->|left| C((C))
+        B -->|right| D((D))
+        E -->|right| F((F))
+    end
+    subgraph After["After: right pointers only"]
+        direction LR
+        A2[A] --> B2[B] --> C2[C] --> D2[D] --> E2[E] --> F2[F]
+    end
+```
+
+**Expected list:** `A → B → C → D → E → F`. All left pointers are `null`. Each solution below is an **alternative implementation** of `flattenTree`.
+
+### Solution 1 — Iterative pre-order DFS (stack) — preferred for interviews
+
+**Idea:** Standard pre-order DFS: push **right first, then left** so that the left node is processed next. Use `prev` to connect the visited nodes, and clear the original pointers. Push children **before** clearing pointers.
+
+```mermaid
+flowchart TD
+    A["Pop current node"] --> B["Connect prev.right to current (if prev exists)"]
+    B --> C["Save current.right on stack"]
+    C --> D["Save current.left on stack"]
+    D --> E["Set current.left and current.right to null"]
+    E --> F["prev = current"]
+    F --> G{"Stack empty?"}
+    G -->|No| A
+    G -->|Yes| H["Return original root"]
+```
+
+```java
+import java.util.ArrayDeque;
+import java.util.Deque;
+
+public static Node<String> flattenTree(Node<String> root) {
+    if (root == null) return null;
+
+    Deque<Node<String>> stack = new ArrayDeque<>();
+    stack.push(root);
+    Node<String> prev = null;
+
+    while (!stack.isEmpty()) {
+        Node<String> current = stack.pop();
+
+        if (prev != null) prev.right = current;
+        prev = current;
+
+        if (current.right != null) stack.push(current.right);
+        if (current.left != null) stack.push(current.left);
+
+        current.left = null;
+        current.right = null;
+    }
+
+    return root;
+}
+```
+
+**Complexity:** Time `O(n)`; auxiliary space `O(h)` for the DFS stack (`O(n)` worst case), where `h` is tree height.
+
+### Solution 2 — Recursive post-order (return the tail)
+
+**Idea:** Flatten the left and right subtrees first. The head of each flattened subtree is still `root.left` or `root.right`; the **tail** is the missing information, so the helper returns it. Attach `leftTail.right` to the original right-subtree head, then move the flattened left subtree to `root.right`.
+
+```mermaid
+flowchart LR
+    subgraph Pieces["After both recursive calls"]
+        direction LR
+        R["root: A"]
+        B[B] --> C[C] --> D["D = leftTail"]
+        E[E] --> F["F = rightTail"]
+    end
+    subgraph Combined["Reconnect in pre-order"]
+        direction LR
+        A2[A] --> B2[B] --> C2[C] --> D2[D] --> E2[E] --> F2[F]
+    end
+    Pieces -->|"leftTail.right = root.right; root.right = root.left; root.left = null"| Combined
+```
+
+```java
+public static Node<String> flattenTree(Node<String> root) {
+    flatten(root);
+    return root;
+}
+
+// Returns the tail of the flattened subtree.
+private static Node<String> flatten(Node<String> root) {
+    if (root == null) return null;
+
+    Node<String> leftTail = flatten(root.left);
+    Node<String> rightTail = flatten(root.right);
+
+    if (leftTail != null) {
+        leftTail.right = root.right;
+        root.right = root.left;
+        root.left = null;
+    }
+
+    if (rightTail != null) return rightTail;
+    if (leftTail != null) return leftTail;
+    return root;
+}
+```
+
+**Why a helper?** Public `flattenTree` must return the **head** (original root), while recursive `flatten` returns the **tail** to avoid scanning for it.
+
+**Complexity:** Time `O(n)`; auxiliary space `O(h)` recursion stack (`O(n)` worst case).
+
+### Solution 3 — Morris-style pointer rewiring (constant extra space)
+
+**Idea:** At each `curr`, if a left subtree exists, find the rightmost node of that left subtree (`tail`). Attach the original right subtree to `tail.right`, then move the left subtree to `curr.right` and clear `curr.left`. Continue along `curr.right`.
+
+```mermaid
+flowchart TB
+    subgraph Step1["1. Find rightmost node in left subtree"]
+        direction LR
+        A1["curr: A"] -->|left| B1[B]
+        B1 -->|right| D1["D = tail"]
+        A1 -->|right| E1["E = original right"]
+    end
+    subgraph Step2["2. Attach original right to tail"]
+        direction LR
+        A2["A"] -->|left| B2[B]
+        B2 -->|right| D2[D]
+        D2 -->|"new right link"| E2[E]
+    end
+    subgraph Step3["3. Move left subtree to right"]
+        direction LR
+        A3["A (left = null)"] -->|right| B3[B]
+        B3 -->|right| D3[D]
+        D3 -->|right| E3[E]
+    end
+    Step1 --> Step2 --> Step3
+```
+
+```java
+public static Node<String> flattenTree(Node<String> root) {
+    Node<String> curr = root;
+
+    while (curr != null) {
+        if (curr.left != null) {
+            Node<String> tail = curr.left;
+            while (tail.right != null) {
+                tail = tail.right;
+            }
+
+            tail.right = curr.right;
+            curr.right = curr.left;
+            curr.left = null;
+        }
+        curr = curr.right;
+    }
+
+    return root;
+}
+```
+
+**Complexity:** Time `O(n)` (each node/right-link is traversed a constant number of times across the scan and outer traversal); auxiliary space `O(1)`.
+
+### Interview comparison
+
+| Approach | Time | Auxiliary space | Takeaway |
+|---|---|---|---|
+| Stack / iterative DFS | `O(n)` | `O(h)` | **Easiest to derive** from normal pre-order traversal |
+| Recursive / tail return | `O(n)` | `O(h)` | Return information the parent needs to reconnect subtrees |
+| Morris-style rewiring | `O(n)` | `O(1)` | Best space usage, but trickier to derive |
+
+**Remember:** The required order is `root → left → right`; flattening changes pointers, not node values.
+
+---
+
 ## 13. breaking boundaries
 
 <img width="735" height="601" alt="image" src="https://github.com/user-attachments/assets/f281e17b-994d-45c5-8881-2a19a4403fc3" />
