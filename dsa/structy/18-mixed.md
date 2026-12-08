@@ -585,20 +585,14 @@ Each computer is enqueued at most once.
 
 ### Example — Before and after
 
-```mermaid
-flowchart TB
-    subgraph Before["Before: binary tree"]
-        direction TB
-        A((A)) -->|left| B((B))
-        A -->|right| E((E))
-        B -->|left| C((C))
-        B -->|right| D((D))
-        E -->|right| F((F))
-    end
-    subgraph After["After: right pointers only"]
-        direction LR
-        A2[A] --> B2[B] --> C2[C] --> D2[D] --> E2[E] --> F2[F]
-    end
+```text
+Before:                    After:
+
+       A                   A → B → C → D → E → F → null
+      / \
+     B   E                 All left pointers = null
+    / \   \
+   C   D   F
 ```
 
 **Expected list:** `A → B → C → D → E → F`. All left pointers are `null`. Each solution below is an **alternative implementation** of `flattenTree`.
@@ -607,16 +601,15 @@ flowchart TB
 
 **Idea:** Standard pre-order DFS: push **right first, then left** so that the left node is processed next. Use `prev` to connect the visited nodes, and clear the original pointers. Push children **before** clearing pointers.
 
-```mermaid
-flowchart TD
-    A["Pop current node"] --> B["Connect prev.right to current (if prev exists)"]
-    B --> C["Save current.right on stack"]
-    C --> D["Save current.left on stack"]
-    D --> E["Set current.left and current.right to null"]
-    E --> F["prev = current"]
-    F --> G{"Stack empty?"}
-    G -->|No| A
-    G -->|Yes| H["Return original root"]
+```text
+Stack (top first)        Flattened list
+[A]                      empty
+[B, E]                   A
+[C, D, E]                A → B
+[D, E]                   A → B → C
+[E]                      A → B → C → D
+[F]                      A → B → C → D → E
+[]                       A → B → C → D → E → F
 ```
 
 ```java
@@ -653,19 +646,25 @@ public static Node<String> flattenTree(Node<String> root) {
 
 **Idea:** Flatten the left and right subtrees first. The head of each flattened subtree is still `root.left` or `root.right`; the **tail** is the missing information, so the helper returns it. Attach `leftTail.right` to the original right-subtree head, then move the flattened left subtree to `root.right`.
 
-```mermaid
-flowchart LR
-    subgraph Pieces["After both recursive calls"]
-        direction LR
-        R["root: A"]
-        B[B] --> C[C] --> D["D = leftTail"]
-        E[E] --> F["F = rightTail"]
-    end
-    subgraph Combined["Reconnect in pre-order"]
-        direction LR
-        A2[A] --> B2[B] --> C2[C] --> D2[D] --> E2[E] --> F2[F]
-    end
-    Pieces -->|"leftTail.right = root.right; root.right = root.left; root.left = null"| Combined
+```text
+1. After recursive calls:
+
+           A
+          / \
+         B   E → F (rightTail)
+         ↓
+         C → D (leftTail)
+   (B → C → D uses right pointers)
+
+2. leftTail.right = root.right:
+
+   B → C → D → E → F
+
+3. root.right = root.left; root.left = null:
+
+   A → B → C → D → E → F
+
+4. Return F (the tail).
 ```
 
 ```java
@@ -701,27 +700,27 @@ private static Node<String> flatten(Node<String> root) {
 
 **Idea:** At each `curr`, if a left subtree exists, find the rightmost node of that left subtree (`tail`). Attach the original right subtree to `tail.right`, then move the left subtree to `curr.right` and clear `curr.left`. Continue along `curr.right`.
 
-```mermaid
-flowchart TB
-    subgraph Step1["1. Find rightmost node in left subtree"]
-        direction LR
-        A1["curr: A"] -->|left| B1[B]
-        B1 -->|right| D1["D = tail"]
-        A1 -->|right| E1["E = original right"]
-    end
-    subgraph Step2["2. Attach original right to tail"]
-        direction LR
-        A2["A"] -->|left| B2[B]
-        B2 -->|right| D2[D]
-        D2 -->|"new right link"| E2[E]
-    end
-    subgraph Step3["3. Move left subtree to right"]
-        direction LR
-        A3["A (left = null)"] -->|right| B3[B]
-        B3 -->|right| D3[D]
-        D3 -->|right| E3[E]
-    end
-    Step1 --> Step2 --> Step3
+```text
+1. curr = A; find rightmost node D in A.left:
+
+       A
+      / \
+     B   E
+    / \   \
+   C   D   F
+
+2. Attach D.right = E, then move A.left to A.right:
+
+   A → B → D → E → F
+      /
+     C
+
+3. curr = B; tail = C.
+   Attach C.right = D, then move B.left to B.right:
+
+   A → B → C → D → E → F
+
+4. Remaining nodes have no left child. Continue right.
 ```
 
 ```java
