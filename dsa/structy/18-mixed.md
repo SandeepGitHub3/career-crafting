@@ -11,6 +11,7 @@
 - [8. Virus Spread](#8-virus-spread)
 - [9. Positioning Plants](#9-positioning-plants)
 - [10. Flatten Tree](#10-flatten-tree)
+- [11. Best House Build](#11-best-house-build)
 - [13. breaking boundaries](#13-breaking-boundaries)
 
 ## 1. Leaf Layers
@@ -760,6 +761,116 @@ public static Node<String> flattenTree(Node<String> root) {
 | Morris-style rewiring | `O(n)` | `O(1)` | Best space usage, but trickier to derive |
 
 **Remember:** The required order is `root → left → right`; flattening changes pointers, not node values.
+
+---
+
+## 11. Best House Build
+
+**Problem:** Given a grid, find an empty space (0) with the minimum **sum of shortest walking distances** to all houses (1). Trees (2) and houses block traversal: you can walk only on empty spaces, moving up, down, left, or right. Return `-1` if no empty space can reach every house.
+
+```text
+0 = empty space, 1 = house, 2 = tree
+
+Grid:
+1 0 0 0 1
+0 0 0 0 0
+0 0 2 0 0
+
+For any candidate empty cell, run BFS to find the distance to each house.
+```
+
+### Approach — BFS from every empty space
+
+1. Collect the coordinates of all empty cells and count the houses.
+2. For each empty cell, run BFS, allowing traversal **only through empty cells**.
+3. Keep `(row, col, distance)` in the queue, where `distance` is the number of steps from the candidate starting cell.
+4. When a house is discovered, add `distance + 1` to the total and increment `housesReached`. Do not enqueue houses.
+5. A candidate is valid only if `housesReached == houseCount`. Return the smallest valid total, or `-1`.
+
+**Important:** Mark coordinates visited **when enqueuing/discovering them**, not when dequeuing. This prevents duplicate BFS entries and ensures the first discovered distance is shortest.
+
+### Java solution
+
+```java
+import java.util.*;
+
+class Source {
+    public static int bestHouseBuild(List<List<Integer>> grid) {
+        List<List<Integer>> emptyPositions = new ArrayList<>();
+        int houseCount = 0;
+
+        for (int i = 0; i < grid.size(); i++) {
+            for (int j = 0; j < grid.get(i).size(); j++) {
+                if (grid.get(i).get(j) == 1) houseCount++;
+                if (grid.get(i).get(j) == 0) emptyPositions.add(List.of(i, j));
+            }
+        }
+
+        int bestHouseBuildDist = Integer.MAX_VALUE;
+        for (List<Integer> pos : emptyPositions) {
+            int totalDist = bfs(grid, pos.get(0), pos.get(1), houseCount);
+            if (totalDist != -1) {
+                bestHouseBuildDist = Math.min(bestHouseBuildDist, totalDist);
+            }
+        }
+
+        return bestHouseBuildDist == Integer.MAX_VALUE ? -1 : bestHouseBuildDist;
+    }
+
+    private static int bfs(List<List<Integer>> grid, int row, int col, int houseCount) {
+        int visitedHouses = 0;
+        int totalDist = 0;
+        Set<List<Integer>> visitedPos = new HashSet<>();
+        Queue<List<Integer>> queue = new ArrayDeque<>();
+
+        queue.add(List.of(row, col, 0));
+        visitedPos.add(List.of(row, col));
+
+        int[][] dirs = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+
+        while (!queue.isEmpty()) {
+            List<Integer> node = queue.remove();
+            int iRow = node.get(0);
+            int iCol = node.get(1);
+            int dist = node.get(2);
+
+            for (int[] dir : dirs) {
+                int nRow = iRow + dir[0];
+                int nCol = iCol + dir[1];
+                List<Integer> next = List.of(nRow, nCol);
+
+                if (!canTraverse(grid, nRow, nCol)) continue;
+                if (visitedPos.contains(next)) continue;
+
+                visitedPos.add(next);
+
+                if (grid.get(nRow).get(nCol) == 0) {
+                    queue.add(List.of(nRow, nCol, dist + 1));
+                } else { // house: count the distance, but do not traverse through it
+                    visitedHouses++;
+                    totalDist += dist + 1;
+                }
+            }
+        }
+
+        return visitedHouses == houseCount ? totalDist : -1;
+    }
+
+    private static boolean canTraverse(List<List<Integer>> grid, int row, int col) {
+        if (row < 0 || col < 0 || row >= grid.size() ||
+                col >= grid.get(row).size()) return false;
+        return grid.get(row).get(col) != 2;
+    }
+}
+```
+
+**Why `dist + 1`?** The current empty cell is `dist` steps from the candidate location. Reaching any adjacent house takes **one more step**. Add that distance only when discovering a new house; for an empty neighbour, enqueue it with `dist + 1`.
+
+**Complexity** (r = rows, c = columns, e = empty cells):
+- **Time:** `O(e × r × c)`: one BFS per empty cell, each scanning at most the whole grid. Worst case `O((r × c)²)`.
+- **Auxiliary space:** `O(r × c)`: visited set, queue and list of empty positions.
+
+**Alternative optimization:** BFS from each house and accumulate distance and reach count for each empty cell. This may require fewer traversals if houses are less numerous than empty spaces.
 
 ---
 
