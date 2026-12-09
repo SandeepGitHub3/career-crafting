@@ -789,6 +789,12 @@ For any candidate empty cell, run BFS to find the distance to each house.
 
 **Important:** Mark coordinates visited **when enqueuing/discovering them**, not when dequeuing. This prevents duplicate BFS entries and ensures the first discovered distance is shortest.
 
+<img width="319" height="291" alt="image" src="https://github.com/user-attachments/assets/012a0cb5-48ed-4db6-a9fc-907f007df571" />. 
+<img width="404" height="308" alt="image" src="https://github.com/user-attachments/assets/583ee97b-d330-41a2-8bbc-a5b52c4c236d" />. 
+<img width="564" height="289" alt="image" src="https://github.com/user-attachments/assets/d362b4e0-168b-4c9e-97d4-41ab9eab289b" />. 
+
+
+
 ### Java solution
 
 ```java
