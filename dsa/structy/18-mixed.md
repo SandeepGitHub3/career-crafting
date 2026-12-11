@@ -974,7 +974,11 @@ class Source {
 
 **Complexity:** Time `O(rc + h × rc)`; auxiliary space `O(rc)`, where h is the number of houses. Each BFS has its own visited set, discarded before the next BFS.
 
-### Solution 3 — Simultaneous BFS with source tracking
+<img width="243" height="169" alt="image" src="https://github.com/user-attachments/assets/b8263e4c-6b76-4889-b4b6-bfc4919e66f2" />. 
+<img width="661" height="262" alt="image" src="https://github.com/user-attachments/assets/27461b46-ce73-4b44-8dd0-7974d93eb806" />. 
+<img width="653" height="322" alt="image" src="https://github.com/user-attachments/assets/5a3b43ff-f472-4d45-9958-afbfb09fb33a" />. 
+
+### Solution 3 — Simultaneous BFS with source tracking(Structy)
 
 Enqueue all houses initially. Each queue entry stores both the current position and distance, and the source house. For each cell, maintain a set of source houses that have reached it. Each (cell, source) pair is visited at most once.
 
