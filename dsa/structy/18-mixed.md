@@ -779,7 +779,7 @@ Grid:
 For any candidate empty cell, run BFS to find the distance to each house.
 ```
 
-### Approach — BFS from every empty space
+### Solution 1 — BFS from every empty space
 
 1. Collect the coordinates of all empty cells and count the houses.
 2. For each empty cell, run BFS, allowing traversal **only through empty cells**.
@@ -873,10 +873,203 @@ class Source {
 **Why `dist + 1`?** The current empty cell is `dist` steps from the candidate location. Reaching any adjacent house takes **one more step**. Add that distance only when discovering a new house; for an empty neighbour, enqueue it with `dist + 1`.
 
 **Complexity** (r = rows, c = columns, e = empty cells):
-- **Time:** `O(e × r × c)`: one BFS per empty cell, each scanning at most the whole grid. Worst case `O((r × c)²)`.
+- **Time:** `O(rc + e × rc)`: one BFS per empty cell, each scanning at most the whole grid. Worst case `O((r × c)²)`.
 - **Auxiliary space:** `O(r × c)`: visited set, queue and list of empty positions.
 
-**Alternative optimization:** BFS from each house and accumulate distance and reach count for each empty cell. This may require fewer traversals if houses are less numerous than empty spaces.
+### Solution 2 — Independent BFS from each house (preferred when houses are fewer)
+
+Reverse the traversal: distances are symmetric. Each house contributes its shortest distance to every reachable empty cell.
+
+- `totalDist`: accumulated distance at each empty cell.
+- `reachCount`: number of houses that reached each empty cell.
+- Use a fresh visited set for each BFS, and reuse the two ArrayList-backed matrices.
+- After all BFS calls, choose the empty cell with minimum total distance whose reach count equals the number of houses.
+
+```java
+import java.util.*;
+
+class Source {
+    public static int bestHouseBuild(List<List<Integer>> grid) {
+        if (grid.isEmpty()) return -1;
+        int rows = grid.size();
+        int cols = grid.get(0).size();
+
+        List<List<Integer>> totalDist = createMatrix(rows, cols);
+        List<List<Integer>> reachCount = createMatrix(rows, cols);
+        int houseCount = 0;
+
+        for (int i = 0; i < rows; i++) {
+            for (int j = 0; j < cols; j++) {
+                if (grid.get(i).get(j) == 1) {
+                    houseCount++;
+                    bfs(grid, i, j, totalDist, reachCount);
+                }
+            }
+        }
+
+        int minDist = Integer.MAX_VALUE;
+        for (int i = 0; i < rows; i++) {
+            for (int j = 0; j < cols; j++) {
+                if (grid.get(i).get(j) == 0 &&
+                    reachCount.get(i).get(j) == houseCount) {
+                    minDist = Math.min(minDist, totalDist.get(i).get(j));
+                }
+            }
+        }
+        return minDist == Integer.MAX_VALUE ? -1 : minDist;
+    }
+
+    private static void bfs(List<List<Integer>> grid, int row, int col,
+                            List<List<Integer>> totalDist,
+                            List<List<Integer>> reachCount) {
+        Set<List<Integer>> visited = new HashSet<>();
+        Queue<List<Integer>> qu = new ArrayDeque<>();
+        qu.add(List.of(row, col, 0));
+        visited.add(List.of(row, col));
+
+        List<List<Integer>> dirs = List.of(
+            List.of(1, 0), List.of(-1, 0),
+            List.of(0, 1), List.of(0, -1)
+        );
+
+        while (!qu.isEmpty()) {
+            List<Integer> node = qu.remove();
+            int iRow = node.get(0);
+            int iCol = node.get(1);
+            int dist = node.get(2);
+
+            for (List<Integer> dir : dirs) {
+                int nRow = iRow + dir.get(0);
+                int nCol = iCol + dir.get(1);
+
+                if (!canTraverse(grid, nRow, nCol)) continue;
+                if (visited.contains(List.of(nRow, nCol))) continue;
+                visited.add(List.of(nRow, nCol));
+
+                totalDist.get(nRow).set(nCol,
+                    totalDist.get(nRow).get(nCol) + dist + 1);
+                reachCount.get(nRow).set(nCol,
+                    reachCount.get(nRow).get(nCol) + 1);
+
+                qu.add(List.of(nRow, nCol, dist + 1));
+            }
+        }
+    }
+
+    private static boolean canTraverse(List<List<Integer>> grid, int row, int col) {
+        if (row < 0 || col < 0 || row >= grid.size() ||
+            col >= grid.get(row).size()) return false;
+        return grid.get(row).get(col) == 0;
+    }
+
+    private static List<List<Integer>> createMatrix(int rows, int cols) {
+        List<List<Integer>> matrix = new ArrayList<>();
+        for (int i = 0; i < rows; i++) {
+            matrix.add(new ArrayList<>(Collections.nCopies(cols, 0)));
+        }
+        return matrix;
+    }
+}
+```
+
+**Complexity:** Time `O(rc + h × rc)`; auxiliary space `O(rc)`, where h is the number of houses. Each BFS has its own visited set, discarded before the next BFS.
+
+### Solution 3 — Simultaneous BFS with source tracking
+
+Enqueue all houses initially. Each queue entry stores both the current position and distance, and the source house. For each cell, maintain a set of source houses that have reached it. Each (cell, source) pair is visited at most once.
+
+Unlike ordinary multi-source BFS (which finds the nearest source), this retains separate shortest distances from every source.
+
+```java
+import java.util.List;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.ArrayDeque;
+
+class Source {
+    public static int bestHouseBuild(List<List<Integer>> grid) {
+        ArrayDeque<List<List<Integer>>> queue = new ArrayDeque<>();
+        HashMap<List<Integer>, Integer> totalDistance = new HashMap<>();
+        HashMap<List<Integer>, HashSet<List<Integer>>> visited = new HashMap<>();
+
+        for (int r = 0; r < grid.size(); r++) {
+            for (int c = 0; c < grid.get(0).size(); c++) {
+                List<Integer> pos = List.of(r, c);
+                totalDistance.put(pos, 0);
+                visited.put(pos, new HashSet<>());
+                if (grid.get(r).get(c) == 1) {
+                    queue.add(List.of(List.of(r, c, 0), pos));
+                    visited.get(pos).add(pos);
+                }
+            }
+        }
+
+        int numHouses = queue.size();
+        List<List<Integer>> deltas = List.of(
+            List.of(1, 0), List.of(-1, 0),
+            List.of(0, 1), List.of(0, -1)
+        );
+
+        while (!queue.isEmpty()) {
+            List<List<Integer>> entry = queue.remove();
+            List<Integer> current = entry.get(0);
+            List<Integer> src = entry.get(1);
+            int r = current.get(0);
+            int c = current.get(1);
+            int dist = current.get(2);
+
+            for (List<Integer> delta : deltas) {
+                int newRow = r + delta.get(0);
+                int newCol = c + delta.get(1);
+                List<Integer> newPos = List.of(newRow, newCol);
+
+                boolean rowInbounds = 0 <= newRow && newRow < grid.size();
+                boolean colInbounds = 0 <= newCol && newCol < grid.get(0).size();
+
+                if (rowInbounds && colInbounds &&
+                    grid.get(newRow).get(newCol) == 0 &&
+                    !visited.get(newPos).contains(src)) {
+
+                    visited.get(newPos).add(src);
+                    queue.add(List.of(List.of(newRow, newCol, dist + 1), src));
+                    totalDistance.put(newPos, totalDistance.get(newPos) + dist + 1);
+                }
+            }
+        }
+
+        int minDistance = -1;
+        for (int r = 0; r < grid.size(); r++) {
+            for (int c = 0; c < grid.get(0).size(); c++) {
+                List<Integer> pos = List.of(r, c);
+                if (grid.get(r).get(c) == 0 &&
+                    visited.get(pos).size() == numHouses &&
+                    (minDistance == -1 || totalDistance.get(pos) < minDistance)) {
+                    minDistance = totalDistance.get(pos);
+                }
+            }
+        }
+        return minDistance;
+    }
+}
+```
+
+**Complexity:** Time `O(rc + h × rc)`; auxiliary space `O(rc + h × rc)`. Unlike solution 2, the visited map retains all source-to-cell associations simultaneously.
+
+### Interview comparison
+
+r = rows, c = columns, e = empty cells, h = houses.
+
+| Approach | Time | Auxiliary space |
+|---|---|---|
+| BFS from each empty cell | O(rc + e × rc) | O(rc) |
+| Independent BFS from each house | O(rc + h × rc) | O(rc) |
+| Simultaneous BFS with source tracking | O(rc + h × rc) | O(rc + h × rc) |
+
+- All three have quadratic worst-case time in the number of grid cells.
+- Prefer solution 2 when houses are fewer than empty cells; solution 1 when the reverse is true.
+- Solution 3 has no asymptotic time advantage over solution 2 and uses more memory.
+- An adaptive approach can select solution 1 or 2 based on the counts, with time O(rc × (1 + min(e, h))) and space O(rc).
+- Solutions 2 and 3 assume a rectangular grid; all complexities assume constant-time indexed grid access and expected constant-time hash operations.
 
 ---
 
