@@ -1083,10 +1083,13 @@ r = rows, c = columns, e = empty cells, h = houses.
 
 ---
 ### Approach
-<img src="https://github.com/user-attachments/assets/b2fa25cb-ab6c-48b8-8460-dfabfacd826c" /><br>
-<img src="https://github.com/user-attachments/assets/e161e6b2-eb12-4195-b17b-ce83237f34b3" /><br>
-<img src="https://github.com/user-attachments/assets/fe019352-b603-4120-827b-4139ac61123a" /><br>
-<img src="https://github.com/user-attachments/assets/9e3897a8-0c8d-4cc6-876d-28393a011b69" />
+<img width="735" height="650" alt="Approach diagram 1" src="https://github.com/user-attachments/assets/b2fa25cb-ab6c-48b8-8460-dfabfacd826c" />
+
+<img width="735" height="650" alt="Approach diagram 2" src="https://github.com/user-attachments/assets/e161e6b2-eb12-4195-b17b-ce83237f34b3" />
+
+<img width="735" height="650" alt="Approach diagram 3" src="https://github.com/user-attachments/assets/fe019352-b603-4120-827b-4139ac61123a" />
+
+<img width="735" height="650" alt="Approach diagram 4" src="https://github.com/user-attachments/assets/9e3897a8-0c8d-4cc6-876d-28393a011b69" />
 ---
 ### Final Solution
 <img width="569" height="403" alt="image" src="https://github.com/user-attachments/assets/a10bd5a2-c510-470a-a849-b813fc51283a" />
