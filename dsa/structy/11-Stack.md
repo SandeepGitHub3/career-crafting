@@ -89,7 +89,7 @@ Whenever we encounter an opening bracket '[' we push a 0 to the stack.
 
 
 When we encounter a closing bracket, we pop the element. 
-![alt text](https://github.com/SandeepGitHub3/career-crafting/releases/download/dsa-images/stacks-image-116.png)
+![alt text](https://github.com/SandeepGitHub3/career-crafting/releases/download/dsa-images/stacks-image-116.png). 
 
 If the popped element is 0, that means we just found a match, so we increment the top of the stack.
 ![alt text](https://github.com/SandeepGitHub3/career-crafting/releases/download/dsa-images/stacks-image-117.png).
