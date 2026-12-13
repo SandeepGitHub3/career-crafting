@@ -41,22 +41,19 @@ Output: [[D, G, F], [E, C], [B], [A]]
 - Use **post-order DFS**, so children are processed before parents.
 
 
-```mermaid
-flowchart TD
-    A["A · height 3"] --> B["B · height 2"]
-    A --> C["C · height 1"]
-    B --> D["D · height 0"]
-    B --> E["E · height 1"]
-    E --> G["G · height 0"]
-    C --> F["F · height 0"]
-    classDef layer0 fill:#b9f3df,color:#064e3b,stroke:#10b981
-    classDef layer1 fill:#cde4ff,color:#1e3a8a,stroke:#3b82f6
-    classDef layer2 fill:#e9d5ff,color:#581c87,stroke:#a855f7
-    classDef layer3 fill:#fde68a,color:#713f12,stroke:#f59e0b
-    class D,G,F layer0
-    class E,C layer1
-    class B layer2
-    class A layer3
+```text
+             A (3)
+           /       \
+        B (2)      C (1)
+       /    \          \
+    D (0)   E (1)      F (0)
+              \
+              G (0)
+
+Layer 0: D, G, F
+Layer 1: E, C
+Layer 2: B
+Layer 3: A
 ```
 
 ### Java solution
@@ -317,12 +314,12 @@ A DAG can have exponentially many paths (O(2ⁿ)), and copying each path takes u
 
 ### Why there are exponentially many paths
 
-```mermaid
-flowchart LR
-    A --> B & C & D & E
-    B --> C & D & E
-    C --> D & E
-    D --> E
+```text
+A -> B, C, D, E
+B -> C, D, E
+C -> D, E
+D -> E
+E -> (none)
 ```
 
 Each intermediate station (B, C, D) can be included or excluded in a trip from A to E. This gives 2³ = 8 possible trips. In general, a complete DAG with n stations has 2ⁿ⁻² paths between its first and last stations.
