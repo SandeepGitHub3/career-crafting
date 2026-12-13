@@ -79,24 +79,23 @@ Source.nestingScore("[[][]]"); // -> 4
 Source.nestingScore("[[][][]]"); // -> 6
 ```
 
-We store the calculated value in the stack
-We start with a 0 value in the stack, since an empty string will result in the score to be 0.
+We store the calculated value in the stack. 
 
+We start with a 0 value in the stack, since an empty string will result in the score to be 0.
 ![alt text](https://github.com/SandeepGitHub3/career-crafting/releases/download/dsa-images/stacks-image-115.png).
 
 Whenever we encounter an opening bracket '[' we push a 0 to the stack.
+![alt text](https://github.com/SandeepGitHub3/career-crafting/releases/download/dsa-images/stacks-image-119.png). 
 
-![alt text](https://github.com/SandeepGitHub3/career-crafting/releases/download/dsa-images/stacks-image-119.png)
 
 When we encounter a closing bracket, we pop the element. 
 ![alt text](https://github.com/SandeepGitHub3/career-crafting/releases/download/dsa-images/stacks-image-116.png)
 
 If the popped element is 0, that means we just found a match, so we increment the top of the stack.
-
 ![alt text](https://github.com/SandeepGitHub3/career-crafting/releases/download/dsa-images/stacks-image-117.png).
 
 
-![alt text](https://github.com/SandeepGitHub3/career-crafting/releases/download/dsa-images/stacks-image-118.png)
+![alt text](https://github.com/SandeepGitHub3/career-crafting/releases/download/dsa-images/stacks-image-118.png). 
 
 If the popped value is not 0, that means we have encountered a nested structure, so we need to multiple the top of the stack by 2.
 
