@@ -26,40 +26,63 @@ Source.decompressBraces("2{q}3{tu}v");
 
 ![alt text](https://github.com/SandeepGitHub3/career-crafting/releases/download/dsa-images/stacks-image-110.png)
 
-Keep ading elements to the stack until you hit a closing brace "}". When "}" is encountered, we start decompressing, but popping the elements from the stack until you find the digit. Then decompress as per the digit and the extracted string and then finally push the string to the stack.
+### Approach — Two stacks (Java 8)
+
+- `counts` stores the repeat counts for nested expressions.
+- `strings` stores the partially built parent strings.
+- **Digit:** Push its numeric value onto `counts`.
+- **Opening brace `{`:** Save `current` in `strings`, then start an empty string.
+- **Letter:** Append it to `current`.
+- **Closing brace `}`:** Pop the repeat count and parent string; repeat `current` into the parent and continue building from there.
+- The inner expression finishes first, so nested braces work naturally.
+
+**Example:** `2{a3{b}}` → `abbbabbb`
+
+### Java 8 solution
+
+```java
+import java.util.*;
+
+class Source {
+    public static String decompressBraces(String str) {
+        Stack<Integer> counts = new Stack<>();
+        Stack<StringBuilder> strings = new Stack<>();
+
+        StringBuilder current = new StringBuilder();
+
+        for (char c : str.toCharArray()) {
+            if (Character.isDigit(c)) {
+                counts.push(c - '0');
+            } else if (c == '{') {
+                strings.push(current);
+                current = new StringBuilder();
+            } else if (c == '}') {
+                int multiple = counts.pop();
+                StringBuilder previous = strings.pop();
+
+                for (int i = 0; i < multiple; i++) {
+                    previous.append(current);
+                }
+
+                current = previous;
+            } else {
+                current.append(c);
+            }
+        }
+
+        return current.toString();
+    }
+}
+```
+
+**Complexity:** `n` = compressed input length, `m` = output length, `d` = maximum nesting depth. Time `O(n + m × d)`; auxiliary space `O(n + m)`.
+
+### Existing explanation images
 
 ![alt text](https://github.com/SandeepGitHub3/career-crafting/releases/download/dsa-images/stacks-image-111.png)
-
 ![alt text](https://github.com/SandeepGitHub3/career-crafting/releases/download/dsa-images/stacks-image-113.png)
-
 ![alt text](https://github.com/SandeepGitHub3/career-crafting/releases/download/dsa-images/stacks-image-114.png).
 
-```
-public static String decompressBraces(String str) {
-Stack<String> st = new Stack<>();
-Set<String> numberSet = Set.of("1","2","3","4","5","6","7","8","9");
-
-for(char c: str.toCharArray()){
-if( c == '}'){ // Decompress
-String s = "";
-while(!numberSet.contains(st.peek())){
-s = st.pop() + s ;
-}
-int number = Integer.valueOf(st.pop());
-st.push(s.repeat(number));
-}else if (c!='{'){
-st.push(String.valueOf(c));
-}
-}
-
-String finalString ="";
-while(!st.isEmpty()){
-finalString = st.pop() + finalString;
-}
-
-return finalString;
-}
-```
 
 ### 2. nesting score
 
