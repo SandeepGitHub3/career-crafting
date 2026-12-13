@@ -12,7 +12,7 @@
 - [9. Positioning Plants](#9-positioning-plants)
 - [10. Flatten Tree](#10-flatten-tree)
 - [11. Best House Build](#11-best-house-build)
-- [13. breaking boundaries](#13-breaking-boundaries)
+- [12. breaking boundaries](#12-breaking-boundaries)
 
 ## 1. Leaf Layers
 
@@ -1074,7 +1074,7 @@ r = rows, c = columns, e = empty cells, h = houses.
 
 ---
 
-## 13. breaking boundaries
+## 12. breaking boundaries
 
 <img width="735" height="601" alt="image" src="https://github.com/user-attachments/assets/f281e17b-994d-45c5-8881-2a19a4403fc3" />
 
