@@ -1126,7 +1126,9 @@ tokenReplace("$first$second$third$", tokens);
 - Adjacent dollar signs may belong to different tokens; always consume a token before moving on.
 - Java reminder: `substring(start, end)` includes `start` but **excludes** `end`.
 
-### Java 8 solution
+<img width="433" height="299" alt="image" src="https://github.com/user-attachments/assets/b3e49baa-5183-4a1b-b8fe-a9b85ce6d8cc" />
+
+### solution
 
 ```java
 import java.util.*;
@@ -1186,7 +1188,9 @@ tokenTransform("Say $A$!", tokens);
 - Resolve only tokens reachable from the input; leave the original `tokens` map unchanged.
 - No cycle detection is necessary because circular dependencies are excluded.
 
-### Java 8 solution
+<img width="394" height="376" alt="image" src="https://github.com/user-attachments/assets/f4fab12c-b368-40ee-b123-2399824209af" />
+
+### solution
 
 ```java
 import java.util.*;
