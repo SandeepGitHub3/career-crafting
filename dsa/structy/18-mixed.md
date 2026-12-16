@@ -13,6 +13,8 @@
 - [10. Flatten Tree](#10-flatten-tree)
 - [11. Best House Build](#11-best-house-build)
 - [12. breaking boundaries](#12-breaking-boundaries)
+- [13. Token Replace](#13-token-replace)
+- [14. Token Transform](#14-token-transform)
 
 ## 1. Leaf Layers
 
@@ -1091,5 +1093,142 @@ r = rows, c = columns, e = empty cells, h = houses.
 ### Final Solution
 <img width="569" height="403" alt="image" src="https://github.com/user-attachments/assets/a10bd5a2-c510-470a-a849-b813fc51283a" />
 
+---
 
- 
+## 13. Token Replace
+
+**Problem:** Replace every token enclosed in `$` with its value from a map. Tokens are consumed **left to right**, and the input is well-formed. Replacement values are treated as plain text (no recursive expansion).
+
+**Example:**
+
+```java
+Map<String, String> tokens = new HashMap<>();
+tokens.put("$LOCATION$", "park");
+tokens.put("$ANIMAL$", "dog");
+
+tokenReplace("Walk the $ANIMAL$ in the $LOCATION$!", tokens);
+// -> "Walk the dog in the park!"
+
+tokens.put("$first$", "alpha");
+tokens.put("$second$", "beta");
+tokens.put("$third$", "gamma");
+
+tokenReplace("$first$second$third$", tokens);
+// -> "alphasecondgamma"
+```
+
+### Approach — Two pointers
+
+- Scan the input from left to right using index `i`.
+- For an ordinary character, append it directly to the result.
+- At `$`, find the next `$` using index `j`; the whole token is `substring(i, j + 1)`.
+- Append the mapped replacement and resume scanning from `j + 1`.
+- Adjacent dollar signs may belong to different tokens; always consume a token before moving on.
+- Java reminder: `substring(start, end)` includes `start` but **excludes** `end`.
+
+### Java 8 solution
+
+```java
+import java.util.*;
+
+class Source {
+    public static String tokenReplace(String s, Map<String, String> tokens) {
+        StringBuilder result = new StringBuilder();
+        int i = 0;
+
+        while (i < s.length()) {
+            if (s.charAt(i) == '$') {
+                int j = i + 1;
+                while (s.charAt(j) != '$') {
+                    j++;
+                }
+
+                String key = s.substring(i, j + 1);
+                result.append(tokens.get(key));
+                i = j + 1;
+            } else {
+                result.append(s.charAt(i));
+                i++;
+            }
+        }
+
+        return result.toString();
+    }
+}
+```
+
+**Complexity:** `n` = input length; `m` = output length; `t` = maximum token length. Time `O(n + m)` and auxiliary space `O(t)` for token extraction (excluding the `O(m)` output). Assumes average `O(1)` map lookup.
+
+---
+
+## 14. Token Transform
+
+**Problem:** Replace tokens with their **fully evaluated** values. A replacement value may reference other tokens, but there are no circular dependencies.
+
+**Example:**
+
+```java
+Map<String, String> tokens = new HashMap<>();
+tokens.put("$A$", "hello $B$");
+tokens.put("$B$", "$C$");
+tokens.put("$C$", "world");
+
+tokenTransform("Say $A$!", tokens);
+// -> "Say hello world!"
+```
+
+### Approach — Recursion + memoization
+
+- Reuse the same two-pointer token parser from Token Replace.
+- When a token appears, recursively transform its mapped value (which may contain further tokens).
+- Store the **fully resolved** value in a memo map, keyed by the token (for example `"$A$"`).
+- Reuse memoized results to avoid expanding the same dependency repeatedly.
+- Resolve only tokens reachable from the input; leave the original `tokens` map unchanged.
+- No cycle detection is necessary because circular dependencies are excluded.
+
+### Java 8 solution
+
+```java
+import java.util.*;
+
+class Source {
+    public static String tokenTransform(String s, Map<String, String> tokens) {
+        return transform(s, tokens, new HashMap<String, String>());
+    }
+
+    private static String transform(String s,
+                                    Map<String, String> tokens,
+                                    Map<String, String> memo) {
+        StringBuilder result = new StringBuilder();
+        int i = 0;
+
+        while (i < s.length()) {
+            if (s.charAt(i) == '$') {
+                int j = i + 1;
+                while (s.charAt(j) != '$') {
+                    j++;
+                }
+
+                String key = s.substring(i, j + 1);
+
+                if (!memo.containsKey(key)) {
+                    String resolved = transform(tokens.get(key), tokens, memo);
+                    memo.put(key, resolved);
+                }
+
+                result.append(memo.get(key));
+                i = j + 1;
+            } else {
+                result.append(s.charAt(i));
+                i++;
+            }
+        }
+
+        return result.toString();
+    }
+}
+```
+
+**Complexity:** `n` = input length; `t` = total length of reachable token definitions; `e` = total length of all fully expanded reachable token values; `m` = final output length. Time `O(n + t + e + m)`; space `O(t + e + m)` including memoization, recursion and output. Expansion size can be much larger than the input.
+
+**Interview takeaway:** Token Replace is a linear scan; Token Transform adds recursive dependency resolution and memoization.
