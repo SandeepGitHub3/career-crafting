@@ -1,4 +1,4 @@
-<h1>Problems</h1>
+# Problems
 
 ## Index
 
@@ -12,7 +12,7 @@
 - [9. Positioning Plants](#9-positioning-plants)
 - [10. Flatten Tree](#10-flatten-tree)
 - [11. Best House Build](#11-best-house-build)
-- [12. breaking boundaries](#12-breaking-boundaries)
+- [12. Breaking Boundaries](#12-breaking-boundaries)
 - [13. Token Replace](#13-token-replace)
 - [14. Token Transform](#14-token-transform)
 
@@ -31,9 +31,10 @@
 
 Output: [[D, G, F], [E, C], [B], [A]]
 ```
-<img width="539" height="307" alt="image" src="https://github.com/user-attachments/assets/178ebfc5-5462-454f-80f8-4bf59848d643" />. 
-<img width="539" height="379" alt="image" src="https://github.com/user-attachments/assets/f670bf90-01b9-4e65-937f-8f52c0cb6311" />. 
-<img width="539" height="379" alt="image" src="https://github.com/user-attachments/assets/d8ecb236-b47b-4cb3-bf9b-eeb0f3346e3d" />. 
+
+<img width="539" height="307" alt="image" src="https://github.com/user-attachments/assets/178ebfc5-5462-454f-80f8-4bf59848d643" />
+<img width="539" height="379" alt="image" src="https://github.com/user-attachments/assets/f670bf90-01b9-4e65-937f-8f52c0cb6311" />
+<img width="539" height="379" alt="image" src="https://github.com/user-attachments/assets/d8ecb236-b47b-4cb3-bf9b-eeb0f3346e3d" />
 
 **Key idea:** Group nodes by **height**, not depth.
 
@@ -41,7 +42,6 @@ Output: [[D, G, F], [E, C], [B], [A]]
 - **Height:** distance from the farthest leaf below the node (bottom-up).
 - Each leaf has height 0. Its parent gets `1 + max(leftHeight, rightHeight)`.
 - Use **post-order DFS**, so children are processed before parents.
-
 
 ```text
              A (3)
@@ -87,8 +87,6 @@ private static <T> int getHeight(Node<T> root, List<List<T>> layers) {
 
 ---
 
-
-  
 ## 2. Max Increasing Subsequence
 
 **Problem:** Return the length of the longest strictly increasing subsequence. Elements need not be contiguous.
@@ -105,8 +103,8 @@ Longest subsequence: `[4, 10, 12, 15, 19]`.
 - At each index, skip the current element or include it if it is greater than the previously selected element.
 - Return the maximum of both choices.
 - Track the previous selected index; `-1` means no selection yet.
-<img width="809" height="505" alt="image" src="https://github.com/user-attachments/assets/dcd38a72-3106-494b-94ec-b12da33691a2" />
 
+<img width="809" height="505" alt="image" src="https://github.com/user-attachments/assets/dcd38a72-3106-494b-94ec-b12da33691a2" />
 
 ### Overlapping subproblems
 
@@ -170,8 +168,8 @@ The two paths are via (3, 6) and (6, 3).
 - Out of bounds: return 0.
 - No moves remaining: return 1 if at the target, otherwise 0.
 
-<img width="362" height="350" alt="image" src="https://github.com/user-attachments/assets/c47039ce-c0b1-4024-981d-e4c6ecd26a9c" />. 
-<img width="575" height="224" alt="image" src="https://github.com/user-attachments/assets/07c64974-7a06-4843-9bf8-13b516e68012" />. 
+<img width="362" height="350" alt="image" src="https://github.com/user-attachments/assets/c47039ce-c0b1-4024-981d-e4c6ecd26a9c" />
+<img width="575" height="224" alt="image" src="https://github.com/user-attachments/assets/07c64974-7a06-4843-9bf8-13b516e68012" />
 
 ### Overlapping subproblems
 
@@ -179,7 +177,7 @@ The two paths are via (3, 6) and (6, 3).
 - Memoize using `List.of(m, kr, kc)`.
 - Do not use a visited set: revisiting positions is allowed.
 
-<img width="569" height="383" alt="image" src="https://github.com/user-attachments/assets/bf89363a-b959-4c36-ab0a-510d56485a99" />. 
+<img width="569" height="383" alt="image" src="https://github.com/user-attachments/assets/bf89363a-b959-4c36-ab0a-510d56485a99" />
 ### Java solution
 
 ```java
@@ -246,7 +244,7 @@ public static int knightlyNumber(int n, int m, int kr, int kc, int pr, int pc, H
 - For each neighbour, add it to the path, recurse, and remove the last element (backtrack).
 - No visited set is needed because the graph is acyclic.
 
-<img width="603" height="367" alt="image" src="https://github.com/user-attachments/assets/b5a7fe1a-3601-4ca9-aae3-d1df00c6f480" />.
+<img width="603" height="367" alt="image" src="https://github.com/user-attachments/assets/b5a7fe1a-3601-4ca9-aae3-d1df00c6f480" />
 
 ### Java solution
 
@@ -295,7 +293,7 @@ class Source {
 }
 ```
 
-<img width="512" height="359" alt="image" src="https://github.com/user-attachments/assets/9fb71b7c-2a69-4176-8e4b-e67e98b61eda" />. 
+<img width="512" height="359" alt="image" src="https://github.com/user-attachments/assets/9fb71b7c-2a69-4176-8e4b-e67e98b61eda" />
 
 ### Alternative approach — Bottom-up path construction
 
@@ -364,7 +362,7 @@ hasPathSum(a, 8); // -> true
 - Return true if either subtree contains a valid path.
 - Do not stop when the remaining target becomes negative, as node values can be negative.
 
-<img width="704" height="336" alt="image" src="https://github.com/user-attachments/assets/c62bad7c-d74a-4815-aa42-cb806ad88fe7" />. 
+<img width="704" height="336" alt="image" src="https://github.com/user-attachments/assets/c62bad7c-d74a-4815-aa42-cb806ad88fe7" />
 
 ### Java solution
 
@@ -392,14 +390,16 @@ public static boolean hasPathSum(Node<Integer> root, int target) {
 
 ## 7. Knapsack
 
-- Problem Statement 
+- Problem statement
+
 <img width="734" height="268" alt="image" src="https://github.com/user-attachments/assets/f22487dd-aa0b-47fb-8a28-608e56c14b0d" />
 
-  
-- Approach - Recursive decision tress with Bases cases
+- Approach — Recursive decision tree with base cases
+
 <img width="649" height="329" alt="image" src="https://github.com/user-attachments/assets/525400d6-ebfb-4f34-b06a-931834df5b96" />
 
-- Time and Space Complexity
+- Time and space complexity
+
 <img width="674" height="390" alt="image" src="https://github.com/user-attachments/assets/fb59603c-211a-4c06-a671-976d6351bf59" />
 
 ### Solution 1 — Handle invalid states (my approach)
@@ -495,8 +495,8 @@ virusSpread(grid); // -> 4
 
 **Key pattern:** Store elapsed time alongside each node in the queue to avoid explicit level-wise BFS traversal.
 
-<img width="713" height="335" alt="image" src="https://github.com/user-attachments/assets/b85698cd-b785-4a25-9d95-a6b04e30acff" />. 
-<img width="734" height="333" alt="image" src="https://github.com/user-attachments/assets/c2a2e6f9-8dfb-4b11-8829-88ebd4aa33e8" />. 
+<img width="713" height="335" alt="image" src="https://github.com/user-attachments/assets/b85698cd-b785-4a25-9d95-a6b04e30acff" />
+<img width="734" height="333" alt="image" src="https://github.com/user-attachments/assets/c2a2e6f9-8dfb-4b11-8829-88ebd4aa33e8" />
 <img width="196" height="194" alt="image" src="https://github.com/user-attachments/assets/fa92a02b-a571-4cfd-a314-197a9dbdd6b7" />
 
 ### Java solution
@@ -563,11 +563,14 @@ Each computer is enqueued at most once.
 <img width="738" height="696" alt="Positioning Plants Problem" src="https://github.com/user-attachments/assets/d0404940-bb59-4bd8-b036-3ae595209596" />
 
 ---
-### Recursion Tree - Brute Force approach
+
+### Recursion tree — Brute force approach
+
 <img width="572" height="425" alt="Recursion Tree" src="https://github.com/user-attachments/assets/6aa2477e-cd8b-453b-9b2e-6927f6b9bd37" />
 
 ---
-### Overlapping Subproblems
+
+### Overlapping subproblems
 
 <img width="545" height="420" alt="Overlapping Subproblems 1" src="https://github.com/user-attachments/assets/edcadda0-86cc-47c8-972e-d01c03b748e4" />
 
@@ -575,10 +578,12 @@ Each computer is enqueued at most once.
 
 ---
 
-### Final Solution
+### Final solution
+
 <img width="953" height="461" alt="Solution" src="https://github.com/user-attachments/assets/e63ac178-c1e1-4998-9e9f-b44c3b330886" />
 
 ---
+
 ## 10. Flatten Tree
 
 **Problem:** Flatten a binary tree **in place** into a right-linked list in **pre-order (root → left → right)**. Use the existing nodes: every `left` pointer must be `null`, each `right` pointer points to the next node, and `flattenTree` must return the original root.
@@ -613,8 +618,8 @@ Stack (top first)        Flattened list
 ```
 
 <img width="590" height="340" alt="image" src="https://github.com/user-attachments/assets/662981e7-b354-4869-bc9f-4ebde727e99c" />
-<img width="612" height="396" alt="image" src="https://github.com/user-attachments/assets/c818e8b0-bc9e-4397-8c34-44aef3eb0f75" />. 
-<img width="629" height="379" alt="image" src="https://github.com/user-attachments/assets/1e57c76a-1d1a-4db4-9437-83b35e11ef40" />. 
+<img width="612" height="396" alt="image" src="https://github.com/user-attachments/assets/c818e8b0-bc9e-4397-8c34-44aef3eb0f75" />
+<img width="629" height="379" alt="image" src="https://github.com/user-attachments/assets/1e57c76a-1d1a-4db4-9437-83b35e11ef40" />
 
 ```java
 import java.util.ArrayDeque;
@@ -788,11 +793,9 @@ For any candidate empty cell, run BFS to find the distance to each house.
 
 **Important:** Mark coordinates visited **when enqueuing/discovering them**, not when dequeuing. This prevents duplicate BFS entries and ensures the first discovered distance is shortest.
 
-<img width="319" height="291" alt="image" src="https://github.com/user-attachments/assets/012a0cb5-48ed-4db6-a9fc-907f007df571" />. 
-<img width="404" height="308" alt="image" src="https://github.com/user-attachments/assets/583ee97b-d330-41a2-8bbc-a5b52c4c236d" />. 
-<img width="564" height="289" alt="image" src="https://github.com/user-attachments/assets/d362b4e0-168b-4c9e-97d4-41ab9eab289b" />. 
-
-
+<img width="319" height="291" alt="image" src="https://github.com/user-attachments/assets/012a0cb5-48ed-4db6-a9fc-907f007df571" />
+<img width="404" height="308" alt="image" src="https://github.com/user-attachments/assets/583ee97b-d330-41a2-8bbc-a5b52c4c236d" />
+<img width="564" height="289" alt="image" src="https://github.com/user-attachments/assets/d362b4e0-168b-4c9e-97d4-41ab9eab289b" />
 
 ### Java solution
 
@@ -973,11 +976,11 @@ class Source {
 
 **Complexity:** Time `O(rc + h × rc)`; auxiliary space `O(rc)`, where h is the number of houses. Each BFS has its own visited set, discarded before the next BFS.
 
-<img width="243" height="169" alt="image" src="https://github.com/user-attachments/assets/b8263e4c-6b76-4889-b4b6-bfc4919e66f2" />. 
-<img width="661" height="262" alt="image" src="https://github.com/user-attachments/assets/27461b46-ce73-4b44-8dd0-7974d93eb806" />. 
-<img width="653" height="322" alt="image" src="https://github.com/user-attachments/assets/5a3b43ff-f472-4d45-9958-afbfb09fb33a" />. 
+<img width="243" height="169" alt="image" src="https://github.com/user-attachments/assets/b8263e4c-6b76-4889-b4b6-bfc4919e66f2" />
+<img width="661" height="262" alt="image" src="https://github.com/user-attachments/assets/27461b46-ce73-4b44-8dd0-7974d93eb806" />
+<img width="653" height="322" alt="image" src="https://github.com/user-attachments/assets/5a3b43ff-f472-4d45-9958-afbfb09fb33a" />
 
-### Solution 3 — Simultaneous BFS with source tracking(Structy)
+### Solution 3 — Simultaneous BFS with source tracking (Structy)
 
 Enqueue all houses initially. Each queue entry stores both the current position and distance, and the source house. For each cell, maintain a set of source houses that have reached it. Each (cell, source) pair is visited at most once.
 
@@ -1076,12 +1079,14 @@ r = rows, c = columns, e = empty cells, h = houses.
 
 ---
 
-## 12. breaking boundaries
+## 12. Breaking Boundaries
 
 <img width="735" height="601" alt="image" src="https://github.com/user-attachments/assets/f281e17b-994d-45c5-8881-2a19a4403fc3" />
 
 ---
+
 ### Approach
+
 <img width="735" height="650" alt="Approach diagram 1" src="https://github.com/user-attachments/assets/b2fa25cb-ab6c-48b8-8460-dfabfacd826c" />
 
 <img width="735" height="650" alt="Approach diagram 2" src="https://github.com/user-attachments/assets/e161e6b2-eb12-4195-b17b-ce83237f34b3" />
@@ -1090,7 +1095,9 @@ r = rows, c = columns, e = empty cells, h = houses.
 
 <img width="735" height="650" alt="Approach diagram 4" src="https://github.com/user-attachments/assets/9e3897a8-0c8d-4cc6-876d-28393a011b69" />
 ---
-### Final Solution
+
+### Final solution
+
 <img width="569" height="403" alt="image" src="https://github.com/user-attachments/assets/a10bd5a2-c510-470a-a849-b813fc51283a" />
 
 ---
@@ -1128,7 +1135,7 @@ tokenReplace("$first$second$third$", tokens);
 
 <img width="433" height="299" alt="image" src="https://github.com/user-attachments/assets/b3e49baa-5183-4a1b-b8fe-a9b85ce6d8cc" />
 
-### solution
+### Java solution
 
 ```java
 import java.util.*;
@@ -1190,7 +1197,7 @@ tokenTransform("Say $A$!", tokens);
 
 <img width="394" height="376" alt="image" src="https://github.com/user-attachments/assets/f4fab12c-b368-40ee-b123-2399824209af" />
 
-### solution
+### Java solution
 
 ```java
 import java.util.*;
