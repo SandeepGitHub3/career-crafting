@@ -4,17 +4,17 @@
 
 - [1. Leaf Layers](#1-leaf-layers)
 - [2. Max Increasing Subsequence](#2-max-increasing-subsequence)
-- [4. Knightly Number](#4-knightly-number)
-- [5. All Trips](#5-all-trips)
-- [6. Has Path Sum](#6-has-path-sum)
-- [7. Knapsack](#7-knapsack)
-- [8. Virus Spread](#8-virus-spread)
-- [9. Positioning Plants](#9-positioning-plants)
-- [10. Flatten Tree](#10-flatten-tree)
-- [11. Best House Build](#11-best-house-build)
-- [12. Breaking Boundaries](#12-breaking-boundaries)
-- [13. Token Replace](#13-token-replace)
-- [14. Token Transform](#14-token-transform)
+- [3. Knightly Number](#3-knightly-number)
+- [4. All Trips](#4-all-trips)
+- [5. Has Path Sum](#5-has-path-sum)
+- [6. Knapsack](#6-knapsack)
+- [7. Virus Spread](#7-virus-spread)
+- [8. Positioning Plants](#8-positioning-plants)
+- [9. Flatten Tree](#9-flatten-tree)
+- [10. Best House Build](#10-best-house-build)
+- [11. Breaking Boundaries](#11-breaking-boundaries)
+- [12. Token Replace](#12-token-replace)
+- [13. Token Transform](#13-token-transform)
 
 ## 1. Leaf Layers
 
@@ -146,7 +146,7 @@ private static int dfs(List<Integer> numbers, int index, int prev,
 
 ---
 
-## 4. Knightly Number
+## 3. Knightly Number
 
 **Problem:** Count the unique ways a knight can reach a target square on an `n × n` chessboard in exactly `m` moves. Revisiting squares is allowed, but moving out of bounds is not.
 
@@ -232,7 +232,7 @@ public static int knightlyNumber(int n, int m, int kr, int kc, int pr, int pc, H
 
 ---
 
-## 5. All Trips
+## 4. All Trips
 
 **Problem:** Given directed bus routes, return all possible trips from a starting station to an ending station. The graph is acyclic (DAG).
 
@@ -326,7 +326,7 @@ Each intermediate station (B, C, D) can be included or excluded in a trip from A
 
 ---
 
-## 6. Has Path Sum
+## 5. Has Path Sum
 
 **Problem:** Determine whether a binary tree has a root-to-leaf path whose node values sum to the target.
 
@@ -388,7 +388,7 @@ public static boolean hasPathSum(Node<Integer> root, int target) {
 
 ---
 
-## 7. Knapsack
+## 6. Knapsack
 
 - Problem statement
 
@@ -469,7 +469,7 @@ private static int knapsack(List<Integer> values, List<Integer> weights,
 
 ---
 
-## 8. Virus Spread
+## 7. Virus Spread
 
 **Problem:** Given a grid where 0 represents empty space, 1 represents a clean computer, and 2 represents an infected computer, determine the number of hours required to infect all computers. Every hour, infected computers spread the virus to adjacent clean computers (up, down, left, right). Return -1 if any computer cannot be infected.
 
@@ -558,7 +558,7 @@ Each computer is enqueued at most once.
 
 ---
 
-## 9. Positioning Plants
+## 8. Positioning Plants
 
 <img width="738" height="696" alt="Positioning Plants Problem" src="https://github.com/user-attachments/assets/d0404940-bb59-4bd8-b036-3ae595209596" />
 
@@ -584,7 +584,7 @@ Each computer is enqueued at most once.
 
 ---
 
-## 10. Flatten Tree
+## 9. Flatten Tree
 
 **Problem:** Flatten a binary tree **in place** into a right-linked list in **pre-order (root → left → right)**. Use the existing nodes: every `left` pointer must be `null`, each `right` pointer points to the next node, and `flattenTree` must return the original root.
 
@@ -768,7 +768,7 @@ public static Node<String> flattenTree(Node<String> root) {
 
 ---
 
-## 11. Best House Build
+## 10. Best House Build
 
 **Problem:** Given a grid, find an empty space (0) with the minimum **sum of shortest walking distances** to all houses (1). Trees (2) and houses block traversal: you can walk only on empty spaces, moving up, down, left, or right. Return `-1` if no empty space can reach every house.
 
@@ -1079,7 +1079,7 @@ r = rows, c = columns, e = empty cells, h = houses.
 
 ---
 
-## 12. Breaking Boundaries
+## 11. Breaking Boundaries
 
 <img width="735" height="601" alt="image" src="https://github.com/user-attachments/assets/f281e17b-994d-45c5-8881-2a19a4403fc3" />
 
@@ -1102,7 +1102,7 @@ r = rows, c = columns, e = empty cells, h = houses.
 
 ---
 
-## 13. Token Replace
+## 12. Token Replace
 
 **Problem:** Replace every token enclosed in `$` with its value from a map. Tokens are consumed **left to right**, and the input is well-formed. Replacement values are treated as plain text (no recursive expansion).
 
@@ -1170,7 +1170,7 @@ class Source {
 
 ---
 
-## 14. Token Transform
+## 13. Token Transform
 
 **Problem:** Replace tokens with their **fully evaluated** values. A replacement value may reference other tokens, but there are no circular dependencies.
 
