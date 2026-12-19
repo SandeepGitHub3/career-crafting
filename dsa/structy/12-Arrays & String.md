@@ -243,6 +243,31 @@ Result: **3**.
 
 **Pattern to remember:** Has Subarray Sum uses a HashSet to check existence; Subarray Sum Count uses a HashMap to track frequency.
 
+#### Prefix Sum — Patterns to Remember
+
+> [!IMPORTANT]
+> **Existence → HashSet. Frequency → HashMap.**
+
+The first three problems introduce a common pattern:
+
+| Problem | Data structure | Purpose |
+| --- | --- | --- |
+| Running Sum | List | Store cumulative sums |
+| Has Subarray Sum | HashSet | Check whether a required previous prefix sum exists |
+| Subarray Sum Count | HashMap | Count how many times a required previous prefix sum has occurred |
+
+For both subarray sum problems:
+
+```text
+requiredPrefixSum = currentSum - targetSum
+```
+
+- **Existence:** `seen.contains(requiredPrefixSum)`
+- **Frequency:** `count += seen.getOrDefault(requiredPrefixSum, 0)`
+- Initialize the empty prefix with sum 0; check previous prefix sums before inserting the current one.
+
+This pattern works even when the input contains negative numbers.
+
 ### 4. merge sort
 return a new list containing elements of the original list sorted in ascending order using merge sort.
 
