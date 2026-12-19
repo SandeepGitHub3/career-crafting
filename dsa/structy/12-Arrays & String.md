@@ -83,29 +83,32 @@ Time Complexity is O(n^2), since we still need to iterate through all elements t
 
 ![alt text](https://github.com/SandeepGitHub3/career-crafting/releases/download/dsa-images/arrays-strings-image-18.png)
 
+To improve further, use a set of **previously seen prefix sums**. We do not need to store the prefix sum array separately. For each running sum `sum`, check whether `sum - targetSum` has been seen before. Starting the set with `0` allows subarrays beginning at index 0; checking before adding the current sum ensures the subarray is non-empty.
+
 To improve further we can introduce a set. 
 Since we now operate on the prefix array we are trying to find 2 pair of elements whose difference is equal to the target. This is more like the pair sum problem.
 
 ![alt text](https://github.com/SandeepGitHub3/career-crafting/releases/download/dsa-images/arrays-strings-image-19.png)
 
-```
+```java
 public static boolean hasSubarraySum(List<Integer> numbers, int targetSum) {
-    List<Integer> prefixSum = new ArrayList<>();
-    prefixSum.add(0);
-    int currSum =0;
-    for(int num: numbers){
-      currSum = currSum + num;
-      prefixSum.add(currSum);
+    Set<Integer> prefixSums = new HashSet<>();
+    prefixSums.add(0);
+
+    int sum = 0;
+
+    for (int num : numbers) {
+        sum += num;
+
+        if (prefixSums.contains(sum - targetSum)) {
+            return true;
+        }
+
+        prefixSums.add(sum);
     }
 
-    Set<Integer> seen = new HashSet<>();
-    for(int ps : prefixSum){
-      int req = ps - targetSum;
-      if (seen.contains(req)) return true;
-      seen.add(ps);
-    }
     return false;
-  }
+}
 ```
 
 ```
