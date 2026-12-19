@@ -310,41 +310,70 @@ Time complexity
 ![alt text](https://github.com/SandeepGitHub3/career-crafting/releases/download/dsa-images/arrays-strings-image-21.png)
 
 #### Solution
-**NOTE** Do notice the List.subList method and the indexes. It takes the start and end indexes with start being inclusive and end being exclusive.
-```
+
+Use inclusive start and end indexes to split the input without creating sublists. Recursively sort each half, then merge the two sorted lists using two pointers.
+
+```java
 public static List<Integer> mergeSort(List<Integer> nums) {
-    if (nums.size() <= 1) {
-      return nums;
+    return mergeSort(nums, 0, nums.size() - 1);
+}
+
+private static List<Integer> mergeSort(
+        List<Integer> nums, int start, int end) {
+
+    if (start > end) return new ArrayList<>();
+
+    if (start == end) {
+        List<Integer> sorted = new ArrayList<>();
+        sorted.add(nums.get(start));
+        return sorted;
     }
-    
-    int midIdx = (int) nums.size() / 2;
-    List<Integer> left = nums.subList(0, midIdx);
-    List<Integer> right = nums.subList(midIdx, nums.size());
-    List<Integer> sortedLeft = mergeSort(left);
-    List<Integer> sortedRight = mergeSort(right);
-    return merge(sortedLeft, sortedRight);
-  }
-  
-  public static List<Integer> merge(List<Integer> list1, List<Integer> list2) {
-    List<Integer> merged = new ArrayList<>();
-  
-    int i = 0;
-    int j = 0;
-    while (i < list1.size() && j < list2.size()) {
-      if (list1.get(i) < list2.get(j)) {
-        merged.add(list1.get(i));
-        i += 1;
-      } else {
-        merged.add(list2.get(j));
-        j += 1;
-      }
+
+    int mid = start + (end - start) / 2;
+
+    List<Integer> left = mergeSort(nums, start, mid);
+    List<Integer> right = mergeSort(nums, mid + 1, end);
+
+    return merge(left, right);
+}
+
+private static List<Integer> merge(
+        List<Integer> left, List<Integer> right) {
+
+    List<Integer> sorted = new ArrayList<>();
+
+    int l = 0;
+    int r = 0;
+
+    while (l < left.size() && r < right.size()) {
+        if (left.get(l) <= right.get(r)) {
+            sorted.add(left.get(l));
+            l++;
+        } else {
+            sorted.add(right.get(r));
+            r++;
+        }
     }
-    
-    merged.addAll(list1.subList(i, list1.size()));
-    merged.addAll(list2.subList(j, list2.size()));
-    return merged;
-  }
+
+    while (l < left.size()) {
+        sorted.add(left.get(l));
+        l++;
+    }
+
+    while (r < right.size()) {
+        sorted.add(right.get(r));
+        r++;
+    }
+
+    return sorted;
+}
 ```
+
+- The base cases handle empty and single-element lists.
+- Using `<=` preserves stability by choosing the left element first when values are equal.
+- Explicit pointer increments and remainder loops keep the merge logic easy to follow.
+- Peak auxiliary space is O(n), including the O(log n) recursion stack. Cumulative allocations are O(n log n), but intermediate lists need not remain live simultaneously.
+- Time complexity assumes constant-time indexed access to the input list.
 
 ```
 n = array size
