@@ -130,36 +130,85 @@ subarraySumCount(
 ); // -> 8
 ```
 ---
-- Difficult problem.
-- Use prefix sum array 
-- Somewhat similar to previous problem.
-- Difference lies in using HashMap to keep track of the no of time we see the compliment and counter.
+#### Approach — Prefix Sum + HashMap
 
+Similar to Has Subarray Sum, but we need to count **all** matching subarrays, not just check whether one exists.
+
+- A HashSet tracks existence; a HashMap tracks the frequency of each prefix sum.
+- If the current running sum is `sum`, the required previous prefix sum is `sum - targetSum`.
+- Every occurrence of that previous prefix sum represents a different starting point for a valid subarray ending at the current index.
+
+#### Intuition
+
+Consider `numbers = [2, 3, -3, 4, 1]`, `targetSum = 5`.
+
+```text
+Numbers:           2   3  -3   4   1
+Prefix sums:   0   2   5   2   6   7
+                   ^       ^       ^
+                   |       |       current sum
+                   +-------+-- two occurrences of 2
 ```
+
+At the last element, the running sum is 7. We need a previous prefix sum of 7 - 5 = 2.
+
+```text
+[ 2 | 3  -3   4   1 ]   -> 3 - 3 + 4 + 1 = 5
+[ 2   3  -3 | 4   1 ]   ->         4 + 1 = 5
+```
+
+Both prefixes have sum 2, but they end at different indices. Removing either prefix leaves a different valid subarray.
+
+A HashSet would count only one of these. A HashMap stores the frequency of 2 as 2, so we add 2 to the count.
+
+The third valid subarray is `[2, 3]`, found earlier when the running sum was 5.
+
+#### Solution
+
+```java
 public static int subarraySumCount(List<Integer> numbers, int targetSum) {
-    List<Integer> prefixSums = new ArrayList<>();
-    prefixSums.add(0);
-    int total = 0;
+    Map<Integer, Integer> prefixSum = new HashMap<>();
+    prefixSum.put(0, 1);
+
+    int sum = 0;
+    int count = 0;
+
     for (int num : numbers) {
-      total += num;
-      prefixSums.add(total);
+        sum += num;
+
+        count += prefixSum.getOrDefault(sum - targetSum, 0);
+
+        prefixSum.put(sum, prefixSum.getOrDefault(sum, 0) + 1);
     }
 
-    Map<Integer, Integer> seen = new HashMap<>();
-    int count = 0;
-    for (int current : prefixSums) {
-      int complement = current - targetSum;
-      if (seen.containsKey(complement)) {
-        count += seen.get(complement);
-      }
-      if (!seen.containsKey(current)) {
-        seen.put(current, 0);
-      }
-      seen.put(current, seen.get(current) + 1);
-    }
     return count;
-  }
+}
 ```
+
+- Initialize `0 -> 1` to represent the empty prefix before index 0. This allows counting subarrays starting at index 0.
+- Look up the required prefix sum and add its frequency to the count.
+- Update the current prefix sum's frequency **after** counting, so we never count an empty subarray.
+
+#### Dry run
+
+Initially: map = `{0:1}`, count = 0.
+
+| Number | Running sum | Required sum | New subarrays | Total count | Updated map |
+| --- | --- | --- | --- | --- | --- |
+| 2 | 2 | -3 | 0 | 0 | {0:1, 2:1} |
+| 3 | 5 | 0 | 1 | 1 | {0:1, 2:1, 5:1} |
+| -3 | 2 | -3 | 0 | 1 | {0:1, 2:2, 5:1} |
+| 4 | 6 | 1 | 0 | 1 | {0:1, 2:2, 5:1, 6:1} |
+| 1 | 7 | 2 | 2 | 3 | {0:1, 2:2, 5:1, 6:1, 7:1} |
+
+Result: **3**.
+
+#### Complexity
+
+- Time: O(n) expected
+- Space: O(n)
+
+**Pattern to remember:** Has Subarray Sum uses a HashSet to check existence; Subarray Sum Count uses a HashMap to track frequency.
 
 ### 4. merge sort
 return a new list containing elements of the original list sorted in ascending order using merge sort.
