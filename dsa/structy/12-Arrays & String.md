@@ -130,7 +130,40 @@ subarraySumCount(
 ); // -> 8
 ```
 ---
-#### Approach — Prefix Sum + HashMap
+#### 1. Prefix sum array + HashMap (original solution)
+
+- Difficult problem.
+- Use prefix sum array 
+- Somewhat similar to previous problem.
+- Difference lies in using HashMap to keep track of the no of time we see the compliment and counter.
+
+```
+public static int subarraySumCount(List<Integer> numbers, int targetSum) {
+    List<Integer> prefixSums = new ArrayList<>();
+    prefixSums.add(0);
+    int total = 0;
+    for (int num : numbers) {
+      total += num;
+      prefixSums.add(total);
+    }
+
+    Map<Integer, Integer> seen = new HashMap<>();
+    int count = 0;
+    for (int current : prefixSums) {
+      int complement = current - targetSum;
+      if (seen.containsKey(complement)) {
+        count += seen.get(complement);
+      }
+      if (!seen.containsKey(current)) {
+        seen.put(current, 0);
+      }
+      seen.put(current, seen.get(current) + 1);
+    }
+    return count;
+  }
+```
+
+#### 2. Running prefix sum + HashMap (single pass)
 
 Similar to Has Subarray Sum, but we need to count **all** matching subarrays, not just check whether one exists.
 
