@@ -499,32 +499,50 @@ Source.lexicalOrder("apple", "dock", alphabet); // -> true
 
 - The first character that differs between the 2 words determines the order.   
 ``` apple apply```
-- Corner cases.  We solve this by considering the missing letter as something with the least value.  
+- Prefix corner cases: if all compared characters match, the shorter word comes first; identical words are also in order. The existing illustration represents a missing character as having the lowest rank.  
 ![alt text](https://github.com/SandeepGitHub3/career-crafting/releases/download/dsa-images/arrays-strings-image-27.png)
 #### Solution
 
-```
-public static boolean lexicalOrder(String word1, String word2, String alphabet) {
-    for (int i = 0; i < Math.max(word1.length(), word2.length()); i += 1) {
-      char char1 = i < word1.length() ? word1.charAt(i) : '\0';
-      char char2 = i < word2.length() ? word2.charAt(i) : '\0';
-      int value1 = alphabet.indexOf(char1); //If index is not found it will return -1.
-      int value2 = alphabet.indexOf(char2);
-      if (value1 < value2) {
-        return true;
-      } else if (value1 > value2) {
-        return false;
-      } 
+Use a HashMap to associate each character with its rank in the custom alphabet. Compare the words at matching indexes until the first differing character. If all compared characters match, compare the word lengths.
+
+```java
+public static boolean lexicalOrder(
+        String word1, String word2, String alphabet) {
+
+    Map<Character, Integer> alphabetOrder = new HashMap<>();
+
+    for (int i = 0; i < alphabet.length(); i++) {
+        alphabetOrder.put(alphabet.charAt(i), i);
     }
-    return true;
-  }
+
+    int minLength = Math.min(word1.length(), word2.length());
+
+    for (int i = 0; i < minLength; i++) {
+        char c1 = word1.charAt(i);
+        char c2 = word2.charAt(i);
+
+        if (c1 != c2) {
+            return alphabetOrder.get(c1) < alphabetOrder.get(c2);
+        }
+    }
+
+    return word1.length() <= word2.length();
+}
 ```
 
+- The first differing character determines the order.
+- A single index is sufficient because both words are traversed together.
+- Primitive `char` comparisons avoid boxed reference comparisons.
+- The rank map can be reused when comparing multiple words against the same alphabet.
+
 ```
-n = length of shorter string
-Time: O(n)
-Space: O(1)
+a = length of alphabet
+n = length of shorter word
+Time: O(a + n)
+Auxiliary space: O(a)
 ```
+
+For the fixed 26-character alphabet, time is O(n + 1) and auxiliary space is O(1).
 
 ### 7. detect dictionary
 Return a boolean indicating whether or not all words of the dictionary are lexically-ordered according to the alphabet.
