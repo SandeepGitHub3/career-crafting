@@ -401,8 +401,9 @@ Source.combineIntervals(intervals);
 - Intervals will be combined based on where their start times are.If the start time of one interval is before the end time of another interval , they need to be combined.
 - Sort the intervals, based on the start times.
 - Traverse through the sorted intervals. 
-- Create a new List for combined intervals and insert the first interval in the combined intervals
-- Keep track of the last combined interval and compare the start time of the last interval with the start time of the current interval. If they overlap, merge the intervals in the combined interval.
+- Maintain the first interval's start and end as the active interval.
+- Compare the current interval's start with the active interval's end. If they overlap, extend the active end; otherwise, add the active interval to the result and start a new one.
+- Add the final active interval after traversal.
 
 ![alt text](https://github.com/SandeepGitHub3/career-crafting/releases/download/dsa-images/arrays-strings-image-24.png)
 ---
@@ -412,31 +413,46 @@ Source.combineIntervals(intervals);
 ---
 
 #### Solution
-```
-public static List<List<Integer>> combineIntervals(List<List<Integer>> intervals) {
+
+Maintain the active interval using two variables, `start` and `end`. Finalize it when a non-overlapping interval is encountered, and add the last active interval after the loop.
+
+```java
+public static List<List<Integer>> combineIntervals(
+        List<List<Integer>> intervals) {
+
+    if (intervals.isEmpty()) return new ArrayList<>();
+
     List<List<Integer>> sortedIntervals = new ArrayList<>(intervals);
-    Collections.sort(sortedIntervals, (l1,l2)-> Integer.compare(l1.get(0),l2.get(0)));
+    Collections.sort(sortedIntervals,
+        (l1, l2) -> Integer.compare(l1.get(0), l2.get(0)));
 
-    
     List<List<Integer>> mergedIntervals = new ArrayList<>();
-    mergedIntervals.add(new ArrayList<>(sortedIntervals.get(0)));
 
-    for(List<Integer> interval: sortedIntervals){
-      List<Integer> last = mergedIntervals.get(mergedIntervals.size()-1);
-      
-      int lastEnd = last.get(1);
-      int currentStart = interval.get(0);
-      int currentEnd = interval.get(1);
+    int start = sortedIntervals.get(0).get(0);
+    int end = sortedIntervals.get(0).get(1);
 
-      if(mergedIntervals.isEmpty() || lastEnd<currentStart)
-        mergedIntervals.add(new ArrayList<>(interval));
-      else{
-        last.set(1,Math.max(lastEnd,currentEnd));
-      }
+    for (int i = 1; i < sortedIntervals.size(); i++) {
+        int currStart = sortedIntervals.get(i).get(0);
+        int currEnd = sortedIntervals.get(i).get(1);
+
+        if (currStart > end) {
+            mergedIntervals.add(Arrays.asList(start, end));
+            start = currStart;
+            end = currEnd;
+        } else {
+            end = Math.max(end, currEnd);
+        }
     }
+
+    mergedIntervals.add(Arrays.asList(start, end));
     return mergedIntervals;
-  }
+}
 ```
+
+- Sorting by start time ensures that the active interval's start never needs to decrease.
+- Copying the outer list avoids changing the original input order.
+- Touching intervals are merged because a new interval is started only when `currStart > end`.
+
 - If the input is an Array instead of List.
 ```
 public int[][] merge(int[][] intervals) {
