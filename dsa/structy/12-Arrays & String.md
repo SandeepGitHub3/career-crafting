@@ -544,6 +544,43 @@ Auxiliary space: O(a)
 
 For the fixed 26-character alphabet, time is O(n + 1) and auxiliary space is O(1).
 
+#### Alternative solution — indexOf (preferred for a single comparison)
+
+Avoid constructing a rank map. Compare matching characters directly and look up their ranks using `alphabet.indexOf()` only when the first differing character is encountered.
+
+```java
+public static boolean lexicalOrder(
+        String word1, String word2, String alphabet) {
+
+    int minLength = Math.min(word1.length(), word2.length());
+
+    for (int i = 0; i < minLength; i++) {
+        char c1 = word1.charAt(i);
+        char c2 = word2.charAt(i);
+
+        if (c1 != c2) {
+            return alphabet.indexOf(c1) < alphabet.indexOf(c2);
+        }
+    }
+
+    return word1.length() <= word2.length();
+}
+```
+
+- No preprocessing or additional data structure is required.
+- `indexOf()` is called at most twice because the method returns immediately at the first mismatch.
+- Explicit length comparison handles prefix cases without a sentinel character.
+- A rank map remains useful when comparing multiple pairs against the same alphabet.
+
+```
+a = length of alphabet
+n = length of shorter word
+Time: O(a + n) worst case
+Auxiliary space: O(1)
+```
+
+For a fixed 26-character alphabet, time is O(n + 1).
+
 ### 7. detect dictionary
 Return a boolean indicating whether or not all words of the dictionary are lexically-ordered according to the alphabet.
 
