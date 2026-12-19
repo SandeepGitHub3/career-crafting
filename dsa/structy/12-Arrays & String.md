@@ -90,6 +90,32 @@ Since we now operate on the prefix array we are trying to find 2 pair of element
 
 ![alt text](https://github.com/SandeepGitHub3/career-crafting/releases/download/dsa-images/arrays-strings-image-19.png)
 
+##### Original solution — Prefix sum array + HashSet
+
+```
+public static boolean hasSubarraySum(List<Integer> numbers, int targetSum) {
+    List<Integer> prefixSum = new ArrayList<>();
+    prefixSum.add(0);
+    int currSum =0;
+    for(int num: numbers){
+      currSum = currSum + num;
+      prefixSum.add(currSum);
+    }
+
+    Set<Integer> seen = new HashSet<>();
+    for(int ps : prefixSum){
+      int req = ps - targetSum;
+      if (seen.contains(req)) return true;
+      seen.add(ps);
+    }
+    return false;
+  }
+```
+
+Time: O(n), Space: O(n).
+
+#### 3. Running prefix sum + HashSet (single pass)
+
 ```java
 public static boolean hasSubarraySum(List<Integer> numbers, int targetSum) {
     Set<Integer> prefixSums = new HashSet<>();
