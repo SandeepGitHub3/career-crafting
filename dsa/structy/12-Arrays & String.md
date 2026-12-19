@@ -8,9 +8,8 @@
     - [3. sub array sum count](#3-subarray-sum-count)
     - [4. merge sort](#4-merge-sort)
     - [5. merge intervals](#5-merge-intervals)
-    - [6. binary search](#6-binary-search)
-    - [7. lexical order](#7-lexical-order)
-    - [8. detect dictionary](#8-detect-dictionary)
+    - [6. lexical order](#6-lexical-order)
+    - [7. detect dictionary](#7-detect-dictionary)
 
     - [1. uncompress](#1-uncompress)
     - [2. five sort](#2-five-sort)
@@ -482,56 +481,7 @@ Time: O(nlogn)
 Space: O(n)
 ```
 
-### 6. binary search
-
-Classic Binary Search
---
-Iterative Approach
-```
-public static int binarySearch(List<Integer> numbers, int target) {
-    int lo = 0;
-    int hi = numbers.size() - 1;
-    while (lo <= hi) {
-      int midIdx = (int) ((lo + hi) / 2);
-      int midVal = numbers.get(midIdx);
-      if (target < midVal) {
-        hi = midIdx - 1;
-      } else if (target > midVal) {
-        lo = midIdx + 1;
-      } else {
-        return midIdx;
-      }
-    }
-    return -1;
-  }
-```
----
-Recursive approach
-```
- public static int binarySearch(List<Integer> numbers, int target) {
-    return binarySearch(numbers,target,0,numbers.size()-1);
-  }
-
-  private static int binarySearch(List<Integer> numbers, int target, int start, int end) {
-    if(start>end) return -1;
-    int mid = (start+end)/2;
-    if(numbers.get(mid) == target) return mid;
-
-    if (numbers.get(mid) < target) {
-      return binarySearch(numbers,target,mid+1,end);
-    }else {
-      return binarySearch(numbers,target,start,mid-1);
-    }
-  }
-```
----
-```
-n = length of numbers list
-Time: O(logn)
-Space: O(1)
-```
-
-### 7. lexical order
+### 6. lexical order
 Write a method, lexicalOrder, that takes in 2 words and an alphabet string as an argument. The method should return true if the first word should appear before the second word if lexically-ordered according to the given alphabet order. If the second word should appear first, then return false.
 
 Note that the alphabet string may be any arbitrary string.
@@ -576,7 +526,7 @@ Time: O(n)
 Space: O(1)
 ```
 
-### 8. detect dictionary
+### 7. detect dictionary
 Return a boolean indicating whether or not all words of the dictionary are lexically-ordered according to the alphabet.
 
 You can assume that all characters are lowercase a-z.
